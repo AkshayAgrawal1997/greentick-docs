@@ -2484,7 +2484,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Template name."
+                    "description": "Template name. Spaces, capitals, and punctuation are converted to snake case, for example Order Confirmation becomes order_confirmation."
                   },
                   "language": {
                     "type": "string",
@@ -8495,7 +8495,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Template name."
+            "description": "Template name. Spaces, capitals, and punctuation are converted to snake case, for example Order Confirmation becomes order_confirmation."
           },
           "language": {
             "type": "string",

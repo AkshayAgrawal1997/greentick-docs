@@ -1,0 +1,45 @@
+---
+title: "API introduction"
+sidebarTitle: "Introduction"
+description: "Call the GreenTick Developer API to send WhatsApp messages, sync contacts, and receive signed webhooks."
+keywords: ["GreenTick API", "REST", "api.greentick.ai", "gt_live"]
+---
+
+The GreenTick Developer API is a JSON API for one WhatsApp Business account. Create a key in the dashboard, send it as a Bearer token, and call `https://api.greentick.ai/v1`.
+
+The endpoint pages in this tab are generated from the OpenAPI document. Each page lists the parameters, shows an example, and includes a playground that sends a real request. The same document is available at `GET /v1/openapi.json`.
+
+The API is included on Starter, Standard, and Premium. An expired plan returns `403` with code `PLAN_EXPIRED` until you renew.
+
+## Base URL
+
+```text
+https://api.greentick.ai/v1
+```
+
+`GET /health` and `GET /openapi.json` do not need a key. Every other route needs `Authorization: Bearer gt_live_…`.
+
+## Before you call an endpoint
+
+| Page | What it covers |
+| --- | --- |
+| [Authentication](/api/authentication) | Create a key and send it as a Bearer token |
+| [Quickstart](/api/quickstart) | Check the key, then send one approved template |
+| [Webhooks](/api/webhooks) | Subscribe to message and order events |
+| [Errors](/api/errors) | Status codes, pagination, and retries |
+
+## Where to start
+
+| Job | Reference |
+| --- | --- |
+| Confirm the API is up | [Check API availability](/api/system/check-api-availability) |
+| Confirm the key | [Check the API key](/api/api-key/check-the-api-key) |
+| Send a text or an approved template | [Send a WhatsApp message](/api/messages/send-a-whatsapp-message) |
+| Read a Live Chat thread | [List conversations](/api/conversations/list-conversations) |
+| Find an approved template | [List message templates](/api/templates/list-message-templates) |
+| Create or update contacts | [List contacts](/api/contacts/list-contacts) |
+| Hear about messages and orders | [Subscribe to events](/api/webhooks/subscribe-to-events) |
+
+<Note>
+  An assistant can do the same work through the [MCP server](/mcp). That connection uses a GreenTick sign-in. A `gt_live_` key is for this API, not for `https://api.greentick.ai/mcp`.
+</Note>

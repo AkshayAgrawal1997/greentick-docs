@@ -65,7 +65,27 @@
   "redirects": [
     {
       "source": "/mcp/overview",
-      "destination": "/mcp/introduction",
+      "destination": "/mcp",
+      "permanent": true
+    },
+    {
+      "source": "/mcp/introduction",
+      "destination": "/mcp",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference",
+      "destination": "/api",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/introduction",
+      "destination": "/api",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/:path*",
+      "destination": "/api/:path*",
       "permanent": true
     }
   ],
@@ -162,7 +182,7 @@
           {
             "group": "Start here",
             "pages": [
-              "mcp/introduction",
+              "mcp/index",
               "mcp/client-setup",
               "mcp/rules"
             ],
@@ -215,9 +235,25 @@
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API",
         "icon": "square-terminal",
-        "openapi": "openapi.json"
+        "openapi": {
+          "source": "openapi.json",
+          "directory": "api"
+        },
+        "groups": [
+          {
+            "group": "Get started",
+            "icon": "flag",
+            "pages": [
+              "api/index",
+              "api/authentication",
+              "api/quickstart",
+              "api/webhooks",
+              "api/errors"
+            ]
+          }
+        ]
       }
     ]
   }

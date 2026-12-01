@@ -65,12 +65,17 @@
   "redirects": [
     {
       "source": "/mcp/overview",
-      "destination": "/mcp",
+      "destination": "/mcp-server",
       "permanent": true
     },
     {
       "source": "/mcp/introduction",
-      "destination": "/mcp",
+      "destination": "/mcp-server",
+      "permanent": true
+    },
+    {
+      "source": "/mcp/:path*",
+      "destination": "/mcp-server/:path*",
       "permanent": true
     },
     {
@@ -182,53 +187,53 @@
           {
             "group": "Start here",
             "pages": [
-              "mcp/index",
-              "mcp/client-setup",
-              "mcp/rules"
+              "mcp-server/index",
+              "mcp-server/client-setup",
+              "mcp-server/rules"
             ],
             "icon": "flag"
           },
           {
             "group": "Use cases",
             "pages": [
-              "mcp/examples",
-              "mcp/use-cases/reply-in-open-chat",
-              "mcp/use-cases/send-approved-template",
-              "mcp/use-cases/schedule-template",
-              "mcp/use-cases/cancel-scheduled-message",
-              "mcp/use-cases/schedule-broadcast",
-              "mcp/use-cases/submit-template",
-              "mcp/use-cases/generate-template-header",
-              "mcp/use-cases/send-media-in-chat",
-              "mcp/use-cases/import-contacts",
-              "mcp/use-cases/publish-workflow",
-              "mcp/use-cases/enroll-automation",
-              "mcp/use-cases/send-whatsapp-flow",
-              "mcp/use-cases/assign-live-chat",
-              "mcp/use-cases/suggest-reply",
-              "mcp/use-cases/send-catalog-product",
-              "mcp/use-cases/add-catalog-product",
-              "mcp/use-cases/enable-ai-bot",
-              "mcp/use-cases/send-ad-conversion",
-              "mcp/use-cases/check-plan-usage"
+              "mcp-server/examples",
+              "mcp-server/use-cases/reply-in-open-chat",
+              "mcp-server/use-cases/send-approved-template",
+              "mcp-server/use-cases/schedule-template",
+              "mcp-server/use-cases/cancel-scheduled-message",
+              "mcp-server/use-cases/schedule-broadcast",
+              "mcp-server/use-cases/submit-template",
+              "mcp-server/use-cases/generate-template-header",
+              "mcp-server/use-cases/send-media-in-chat",
+              "mcp-server/use-cases/import-contacts",
+              "mcp-server/use-cases/publish-workflow",
+              "mcp-server/use-cases/enroll-automation",
+              "mcp-server/use-cases/send-whatsapp-flow",
+              "mcp-server/use-cases/assign-live-chat",
+              "mcp-server/use-cases/suggest-reply",
+              "mcp-server/use-cases/send-catalog-product",
+              "mcp-server/use-cases/add-catalog-product",
+              "mcp-server/use-cases/enable-ai-bot",
+              "mcp-server/use-cases/send-ad-conversion",
+              "mcp-server/use-cases/check-plan-usage"
             ],
             "icon": "lightbulb"
           },
           {
             "group": "Tools",
             "pages": [
-              "mcp/messages",
-              "mcp/templates",
-              "mcp/media",
-              "mcp/automations",
-              "mcp/flows",
-              "mcp/ai-bots",
-              "mcp/broadcasts",
-              "mcp/inbox",
-              "mcp/team",
-              "mcp/plan",
-              "mcp/contacts",
-              "mcp/catalogs"
+              "mcp-server/messages",
+              "mcp-server/templates",
+              "mcp-server/media",
+              "mcp-server/automations",
+              "mcp-server/flows",
+              "mcp-server/ai-bots",
+              "mcp-server/broadcasts",
+              "mcp-server/inbox",
+              "mcp-server/team",
+              "mcp-server/plan",
+              "mcp-server/contacts",
+              "mcp-server/catalogs"
             ],
             "icon": "wrench"
           }

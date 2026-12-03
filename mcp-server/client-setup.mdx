@@ -1,8 +1,8 @@
 ---
 title: "MCP client setup"
 sidebarTitle: "Client setup"
-description: "Sign in to the GreenTick MCP server from Claude, ChatGPT, Claude Code, Cursor, Gemini CLI, OpenClaw, or VS Code."
-keywords: ["Claude MCP", "ChatGPT MCP", "Cursor MCP", "Gemini CLI MCP", "OpenClaw MCP", "VS Code MCP", "WhatsApp MCP setup"]
+description: "Sign in to the GreenTick MCP server from Claude, ChatGPT, Claude Code, Cursor, Gemini CLI, OpenClaw, DeepSeek Harness, or VS Code."
+keywords: ["Claude MCP", "ChatGPT MCP", "Cursor MCP", "Gemini CLI MCP", "OpenClaw MCP", "DeepSeek Harness MCP", "VS Code MCP", "WhatsApp MCP setup"]
 ---
 
 Add `https://api.greentick.ai/mcp` as a remote MCP server. The client opens a GreenTick sign-in. Sign in as the account owner and choose the default WhatsApp Business account. One connection covers every WhatsApp Business account that owner owns.
@@ -80,6 +80,17 @@ openclaw plugins install ./greentick-plugins/openclaw
 ```
 
 Start the Gateway and run `openclaw mcp login greentick`. Sign in as the account owner. The plugin includes the workflows for templates, broadcasts, contacts, and the other jobs.
+
+## DeepSeek Harness
+
+Use DeepSeek Harness 0.2.3 or newer on a Web or Desktop profile. Clone the plugins repository and install the DeepSeek folder:
+
+```bash
+git clone https://github.com/AkshayAgrawal1997/greentick-plugins.git
+dsh plugin --profile web add ./greentick-plugins/deepseek
+```
+
+Restart the profile. Open Plugins, open GreenTick, and choose Connect GreenTick. Sign in as the account owner in a browser on the same computer. Copy `deepseek/skills/` to `~/.dsh/skills/` when you want the workflows for templates, broadcasts, contacts, and the other jobs.
 
 ## VS Code
 

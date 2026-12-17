@@ -13,7 +13,7 @@ An automation runs on every WhatsApp number on the account. Do not attach a phon
     `get_workflow_catalog` lists starter workflows. `create_workflow_from_template` copies one by `templateSlug` and `name`. The copy is a draft.
   </Step>
   <Step title="Validate">
-    `validate_workflow` checks the steps and does not save them. The first step must be a trigger: `message_received`, `webhook`, or `campaign_enrolled`. Name, description, text, and caption must fit `get_limits`.
+    `validate_workflow` checks the steps and the same publish rules as the builder. It does not save them. The first step must be a trigger: `message_received`, `webhook`, or `campaign_enrolled`. A condition needs one of `then` or `else`. The branch you leave out ends the automation. A condition with neither branch cannot be published. Name, description, text, and caption must fit `get_limits`.
   </Step>
   <Step title="Save the draft">
     `create_workflow` or `update_workflow` stores the draft. A draft blocks `enroll_automation` until `publish_workflow` succeeds. `list_workflows` and `get_workflow` show draft and published status.
@@ -22,7 +22,7 @@ An automation runs on every WhatsApp number on the account. Do not attach a phon
     `publish_workflow` runs only after you ask, and it switches the workflow on. Pass `isActive: false` to publish it and leave it off. `set_workflow_active` switches a published workflow on or off. A validation error stays on `publish_workflow`. The assistant does not enroll the workflow to get around it.
   </Step>
   <Step title="Enroll">
-    `list_automations` returns published automations that are switched on. `enroll_automation` takes `contacts`, up to 100 items of `{ to, phoneNumberRef }`. A draft says the workflow is a draft. A published workflow that is switched off says it is switched off.
+    `list_automations` returns published automations that are switched on, including `oncePerCustomer`. `enroll_automation` takes one phone in `to`. Call it again for another person. Do not pass a `contacts` array. A draft says the workflow is a draft. A published workflow that is switched off says it is switched off. A contact who already has an automation running returns `AUTOMATION_ALREADY_RUNNING`. When the automation is once per customer, a contact who already finished it returns `AUTOMATION_ALREADY_FINISHED`.
   </Step>
 </Steps>
 
@@ -35,5 +35,9 @@ Message nodes: `send_text`, `send_media`, `send_audio`, `ask_question`, `send_te
 Action nodes: `add_label`, `remove_label`, `update_attribute`, `assign_team`, `assign_user`, `assign_bot`, `opt_out_broadcast`, `wait`. `trigger_workflow` runs in the engine and is hidden in the builder.
 
 `add_label` and `remove_label` take a label id from `list_labels` or the label's name. A missing label fails the run. A WhatsApp send that cannot be delivered, including a number that is not on WhatsApp, fails the run instead of showing completed. An unknown step type is rejected instead of being skipped.
+
+A condition needs one of `then` or `else`. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps that follow a condition with no `then` or `else` run only when it matches. Buttons, a list, a carousel, and a question still need every reply path, including no reply.
+
+`oncePerCustomer` defaults to false. Pass true on `create_workflow`, `update_workflow`, `publish_workflow`, or `create_workflow_from_template` when a customer who already finished this automation should not start it again. A failed or cancelled run can start again. Messages, actions, and conditions are numbered separately. You do not send the numbers. A deleted step's number is reused only when it was the highest of that kind.
 
 Drip campaigns in the dashboard only list workflows whose trigger is `campaign_enrolled`. A `message_received` workflow does not appear there.

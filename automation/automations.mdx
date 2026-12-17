@@ -59,6 +59,10 @@ The first step must be the trigger. Conditions can check the message, a button r
 
 Saving a draft does not run it. **Publish** the automation and turn it on. A webhook trigger shows a secret URL after publish. Treat that URL as a credential. Anyone who has it can start the workflow.
 
+A condition needs one path. The path you leave unconnected ends the run. A condition with no path cannot be published.
+
+**Once per customer** is off unless you turn it on. When it is on, a customer who already finished this automation does not start it again. A failed or cancelled run can start again. A customer who already has an automation running is not started in another one until that run finishes.
+
 [Drip campaigns](/messaging/broadcasts#drip-campaigns) only list workflows whose trigger is **Enroll contacts**. Publish and turn the workflow on before you select it on the campaign.
 
 ## What a step can do

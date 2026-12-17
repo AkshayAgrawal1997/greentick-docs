@@ -26,11 +26,11 @@ Publish the Welcome reply workflow.
     `get_workflow_catalog` lists starter workflows. `create_workflow_from_template` copies one by `templateSlug` and `name`. The copy is a draft.
   </Step>
   <Step title="Validate">
-    `validate_workflow` checks the steps and does not save them. The first step must be a trigger: `message_received`, `webhook`, or `campaign_enrolled`. Name, description, text, and caption must fit `get_limits`.
+    `validate_workflow` checks the steps and the same publish rules as the builder. It does not save them. The first step must be a trigger: `message_received`, `webhook`, or `campaign_enrolled`. A condition needs one of `then` or `else`. A condition with neither branch cannot be published. Name, description, text, and caption must fit `get_limits`.
   </Step>
   <Step title="Publish">
     `publish_workflow` runs only after you ask. A validation error stays on that tool. The assistant does not enroll the workflow to get around it.
   </Step>
 </Steps>
 
-`create_workflow` and `update_workflow` store a draft you describe yourself, when you are not copying a starter. Enrollment of a published workflow is [Enroll an automation](/mcp-server/use-cases/enroll-automation). The call order is on [Automations](/mcp-server/automations).
+`create_workflow` and `update_workflow` store a draft you describe yourself, when you are not copying a starter. Pass `oncePerCustomer: true` when a customer who already finished this automation should not start it again. It defaults to false. Enrollment of a published workflow is [Enroll an automation](/mcp-server/use-cases/enroll-automation). The call order is on [Automations](/mcp-server/automations).

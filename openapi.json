@@ -96,6 +96,14 @@
     {
       "name": "Ads",
       "description": "Click-to-WhatsApp ads and conversions"
+    },
+    {
+      "name": "Team",
+      "description": "People and teams that can own a Live Chat conversation"
+    },
+    {
+      "name": "Plan",
+      "description": "Read the current plan, usage, billing details, and invoices"
     }
   ],
   "paths": {
@@ -422,11 +430,20 @@
           {
             "name": "phoneNumberRef",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "GreenTick phone line ref from GET /phone-numbers (ref field)."
+            "description": "GreenTick phone line ref from GET /phone-numbers (ref field). Optional when the account has one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta phone number id. Optional when the account has one number."
           },
           {
             "name": "limit",
@@ -521,11 +538,20 @@
           {
             "name": "phoneNumberRef",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "GreenTick phone line ref from GET /phone-numbers (ref field)."
+            "description": "GreenTick phone line ref from GET /phone-numbers (ref field). Optional when the account has one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta phone number id. Optional when the account has one number."
           },
           {
             "name": "limit",
@@ -1032,7 +1058,7 @@
           "Contacts"
         ],
         "summary": "Update one or more contacts",
-        "description": "Updates active contacts only. Soft-deleted contacts are treated as permanently removed (404). The deleted flag cannot be set via the API. If labels or attributes are included, every id must exist for the connected phone number (from GET /labels and GET /attributes) or the request fails with 400.",
+        "description": "Updates active contacts only. Accepts one contact, an array of contacts, or { contacts: [...] }. Each item needs id. labels is an array of label ids and replaces the labels on that contact. attributes is an array of { id, value } and replaces custom field values. ids come from GET /labels and GET /attributes. A label or attribute name is accepted when it matches one definition. Soft-deleted contacts are treated as permanently removed (404). The deleted flag cannot be set via the API.",
         "operationId": "updateContacts",
         "security": [
           {
@@ -1052,6 +1078,20 @@
                     "type": "array",
                     "items": {
                       "$ref": "#/components/schemas/ContactUpdate"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "contacts"
+                    ],
+                    "properties": {
+                      "contacts": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ContactUpdate"
+                        }
+                      }
                     }
                   }
                 ]
@@ -1114,6 +1154,37 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Contact not found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Delete a contact",
+        "description": "Soft-deletes one active contact. The contact no longer appears in the contact list. id is the GreenTick contact id.",
+        "operationId": "deleteContact",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contact deleted"
           },
           "404": {
             "description": "Contact not found"
@@ -1661,6 +1732,9 @@
                           },
                           "description": {
                             "type": "string"
+                          },
+                          "oncePerCustomer": {
+                            "type": "boolean"
                           }
                         }
                       }
@@ -1687,8 +1761,8 @@
         "tags": [
           "Automations"
         ],
-        "summary": "Start an automation for one contact",
-        "description": "Enrolls one phone number into a published automation whose trigger is Enroll contacts. Messages are the Send template steps in that workflow.",
+        "summary": "Start an automation for up to 100 contacts",
+        "description": "Enrolls contacts into a published automation that is switched on and whose trigger is Enroll contacts. A draft returns WORKFLOW_DRAFT. A workflow that is switched off returns WORKFLOW_INACTIVE. A contact who already has an automation running returns AUTOMATION_ALREADY_RUNNING. When the automation is once per customer, a contact who already finished it returns AUTOMATION_ALREADY_FINISHED.",
         "operationId": "enrollAutomation",
         "security": [
           {
@@ -1712,19 +1786,42 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "to",
-                  "phoneNumberRef"
-                ],
                 "properties": {
+                  "contacts": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "description": "Up to 100 contacts. Each item is a phone string or { to, phoneNumberRef }.",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "to": {
+                              "type": "string",
+                              "example": "919876543210"
+                            },
+                            "phoneNumberRef": {
+                              "type": "string"
+                            },
+                            "phoneNumberId": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
                   "to": {
                     "type": "string",
                     "example": "919876543210",
-                    "description": "Contact phone with country code"
+                    "description": "One contact phone with country code, when contacts is omitted"
                   },
                   "phoneNumberRef": {
                     "type": "string",
-                    "description": "GreenTick phone line ref from GET /phone-numbers"
+                    "description": "GreenTick phone line ref from GET /phone-numbers. Used for to, and as the default for contacts that omit it."
                   }
                 }
               }
@@ -1777,7 +1874,7 @@
           "Workflow hooks"
         ],
         "summary": "Trigger a webhook workflow",
-        "description": "The gthook_ secret in the URL authenticates this request. Do not also send a GreenTick API key. The workflow must be active and use the Webhook event trigger.",
+        "description": "The gthook_ secret in the URL authenticates this request. Do not also send a GreenTick API key. The workflow must be active and use the Webhook event trigger. A number that already has an automation running returns AUTOMATION_ALREADY_RUNNING. A once-per-customer workflow that this contact already finished returns AUTOMATION_ALREADY_FINISHED.",
         "operationId": "triggerWorkflowHook",
         "security": [],
         "parameters": [
@@ -1837,6 +1934,9 @@
           },
           "404": {
             "description": "Unknown or inactive hook"
+          },
+          "409": {
+            "description": "AUTOMATION_ALREADY_RUNNING when another automation is still running for this number, or AUTOMATION_ALREADY_FINISHED when this automation is once per customer and the contact already finished it."
           }
         }
       }
@@ -2067,11 +2167,203 @@
     "/usage": {
       "get": {
         "tags": [
-          "MCP platform"
+          "Plan"
         ],
         "summary": "Plan usage for this API key",
-        "description": "Messages, AI tokens, automations, Flows, and bots used on the current plan.",
+        "description": "Message and AI token usage for this billing period. Automations, Flows, bots, seats, and phone numbers are on GET /plan. This does not change the plan.",
         "operationId": "getUsage",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        }
+      }
+    },
+    "/plan": {
+      "get": {
+        "tags": [
+          "Plan"
+        ],
+        "summary": "Read the current plan",
+        "description": "Plan name, status, renewal, formatted price, included limits, and how many of each are used. usageHistory includes the current period. Seats count invited teammates and do not include the account owner. Does not buy, change, pause, or cancel the plan.",
+        "operationId": "getPlan",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        }
+      }
+    },
+    "/billing-info": {
+      "get": {
+        "tags": [
+          "Plan"
+        ],
+        "summary": "Read billing details",
+        "description": "Billing name, email, address, and tax id. Does not update them.",
+        "operationId": "getBillingInfo",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        }
+      }
+    },
+    "/invoices": {
+      "get": {
+        "tags": [
+          "Plan"
+        ],
+        "summary": "List invoices",
+        "description": "Invoices for this account. Each row includes amountPaid, subtotal, discount, total, and receiptUrl when Stripe has a charge receipt. A paid total of 0 means a coupon covered the subtotal and Stripe has no receipt. Does not pay, void, or change an invoice.",
+        "operationId": "listInvoices",
         "security": [
           {
             "apiKey": []
@@ -2499,10 +2791,22 @@
                     ]
                   },
                   "body": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Message text. It cannot start or end with a variable."
                   },
                   "footer": {
                     "type": "string"
+                  },
+                  "headerFormat": {
+                    "type": "string",
+                    "enum": [
+                      "NONE",
+                      "TEXT",
+                      "IMAGE",
+                      "VIDEO",
+                      "DOCUMENT"
+                    ],
+                    "description": "NONE means no header. Same choice as header.format."
                   },
                   "header": {
                     "type": "object",
@@ -2510,6 +2814,7 @@
                       "format": {
                         "type": "string",
                         "enum": [
+                          "NONE",
                           "TEXT",
                           "IMAGE",
                           "VIDEO",
@@ -2986,11 +3291,53 @@
                   "description": {
                     "type": "string"
                   },
+                  "oncePerCustomer": {
+                    "type": "boolean",
+                    "description": "When true, a customer who already finished this automation is not enrolled again. A failed or cancelled run can start again. Defaults to false."
+                  },
                   "steps": {
                     "type": "array",
-                    "description": "Ordered steps. The first step is a trigger: message_received, webhook, or campaign_enrolled. Do not send a phone number. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. Put the matching branch in then and the other branch in else. Steps after a condition that has no then or else run only when it matches. send_text uses text. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000.",
+                    "description": "Ordered steps. Message nodes: send_text, send_media, send_audio, ask_question, send_template, send_flow, send_catalog, send_interactive_list, send_interactive_buttons, send_cta_url, send_interactive_carousel. Action nodes: add_label, remove_label, update_attribute, assign_team, assign_user, assign_bot, opt_out_broadcast, wait. trigger_workflow is hidden in the builder. The first step is a trigger: message_received, webhook, campaign_enrolled. Do not send a phone number. Conditions: keyword_match, first_message, ctwa_referral, message_contains, button_payload_match, attribute_equals, label_has, time_between. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. A condition needs only one of then or else. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps after a condition that has no then or else run only when it matches. Messages, actions, and conditions are numbered separately, and a deleted step's number is reused only when it was the highest. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000. add_label and remove_label take a label id or name.",
                     "items": {
                       "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "message_received",
+                            "webhook",
+                            "campaign_enrolled",
+                            "keyword_match",
+                            "first_message",
+                            "ctwa_referral",
+                            "message_contains",
+                            "button_payload_match",
+                            "attribute_equals",
+                            "label_has",
+                            "time_between",
+                            "send_text",
+                            "send_media",
+                            "send_audio",
+                            "ask_question",
+                            "send_template",
+                            "send_flow",
+                            "send_catalog",
+                            "send_interactive_list",
+                            "send_interactive_buttons",
+                            "send_cta_url",
+                            "send_interactive_carousel",
+                            "add_label",
+                            "remove_label",
+                            "update_attribute",
+                            "assign_team",
+                            "assign_user",
+                            "assign_bot",
+                            "opt_out_broadcast",
+                            "wait",
+                            "trigger_workflow"
+                          ]
+                        }
+                      },
                       "additionalProperties": true
                     }
                   }
@@ -3082,6 +3429,7 @@
           "Workflows"
         ],
         "summary": "Validate workflow steps without saving",
+        "description": "Checks the steps and the same publish rules as the builder. A condition needs at least one of then or else. A condition with neither branch cannot be published.",
         "operationId": "validateWorkflow",
         "security": [
           {
@@ -3154,11 +3502,53 @@
                   "description": {
                     "type": "string"
                   },
+                  "oncePerCustomer": {
+                    "type": "boolean",
+                    "description": "When true, a customer who already finished this automation is not enrolled again. A failed or cancelled run can start again. Defaults to false."
+                  },
                   "steps": {
                     "type": "array",
-                    "description": "Ordered steps. The first step is a trigger: message_received, webhook, or campaign_enrolled. Do not send a phone number. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. Put the matching branch in then and the other branch in else. Steps after a condition that has no then or else run only when it matches. send_text uses text. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000.",
+                    "description": "Ordered steps. Message nodes: send_text, send_media, send_audio, ask_question, send_template, send_flow, send_catalog, send_interactive_list, send_interactive_buttons, send_cta_url, send_interactive_carousel. Action nodes: add_label, remove_label, update_attribute, assign_team, assign_user, assign_bot, opt_out_broadcast, wait. trigger_workflow is hidden in the builder. The first step is a trigger: message_received, webhook, campaign_enrolled. Do not send a phone number. Conditions: keyword_match, first_message, ctwa_referral, message_contains, button_payload_match, attribute_equals, label_has, time_between. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. A condition needs only one of then or else. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps after a condition that has no then or else run only when it matches. Messages, actions, and conditions are numbered separately, and a deleted step's number is reused only when it was the highest. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000. add_label and remove_label take a label id or name.",
                     "items": {
                       "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "message_received",
+                            "webhook",
+                            "campaign_enrolled",
+                            "keyword_match",
+                            "first_message",
+                            "ctwa_referral",
+                            "message_contains",
+                            "button_payload_match",
+                            "attribute_equals",
+                            "label_has",
+                            "time_between",
+                            "send_text",
+                            "send_media",
+                            "send_audio",
+                            "ask_question",
+                            "send_template",
+                            "send_flow",
+                            "send_catalog",
+                            "send_interactive_list",
+                            "send_interactive_buttons",
+                            "send_cta_url",
+                            "send_interactive_carousel",
+                            "add_label",
+                            "remove_label",
+                            "update_attribute",
+                            "assign_team",
+                            "assign_user",
+                            "assign_bot",
+                            "opt_out_broadcast",
+                            "wait",
+                            "trigger_workflow"
+                          ]
+                        }
+                      },
                       "additionalProperties": true
                     }
                   }
@@ -3545,11 +3935,53 @@
                   "description": {
                     "type": "string"
                   },
+                  "oncePerCustomer": {
+                    "type": "boolean",
+                    "description": "When true, a customer who already finished this automation is not enrolled again. A failed or cancelled run can start again. Defaults to false."
+                  },
                   "steps": {
                     "type": "array",
-                    "description": "Ordered steps. The first step is a trigger: message_received, webhook, or campaign_enrolled. Do not send a phone number. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. Put the matching branch in then and the other branch in else. Steps after a condition that has no then or else run only when it matches. send_text uses text. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000.",
+                    "description": "Ordered steps. Message nodes: send_text, send_media, send_audio, ask_question, send_template, send_flow, send_catalog, send_interactive_list, send_interactive_buttons, send_cta_url, send_interactive_carousel. Action nodes: add_label, remove_label, update_attribute, assign_team, assign_user, assign_bot, opt_out_broadcast, wait. trigger_workflow is hidden in the builder. The first step is a trigger: message_received, webhook, campaign_enrolled. Do not send a phone number. Conditions: keyword_match, first_message, ctwa_referral, message_contains, button_payload_match, attribute_equals, label_has, time_between. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. A condition needs only one of then or else. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps after a condition that has no then or else run only when it matches. Messages, actions, and conditions are numbered separately, and a deleted step's number is reused only when it was the highest. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000. add_label and remove_label take a label id or name.",
                     "items": {
                       "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "message_received",
+                            "webhook",
+                            "campaign_enrolled",
+                            "keyword_match",
+                            "first_message",
+                            "ctwa_referral",
+                            "message_contains",
+                            "button_payload_match",
+                            "attribute_equals",
+                            "label_has",
+                            "time_between",
+                            "send_text",
+                            "send_media",
+                            "send_audio",
+                            "ask_question",
+                            "send_template",
+                            "send_flow",
+                            "send_catalog",
+                            "send_interactive_list",
+                            "send_interactive_buttons",
+                            "send_cta_url",
+                            "send_interactive_carousel",
+                            "add_label",
+                            "remove_label",
+                            "update_attribute",
+                            "assign_team",
+                            "assign_user",
+                            "assign_bot",
+                            "opt_out_broadcast",
+                            "wait",
+                            "trigger_workflow"
+                          ]
+                        }
+                      },
                       "additionalProperties": true
                     }
                   }
@@ -3637,7 +4069,8 @@
         "tags": [
           "Workflows"
         ],
-        "summary": "Publish a valid workflow draft",
+        "summary": "Publish a valid workflow draft and switch it on",
+        "description": "isActive defaults to true. Pass false to publish the workflow and leave it switched off. Pass oncePerCustomer true to stop a customer who already finished this automation from starting it again. A condition with neither branch cannot be published. One branch is enough.",
         "operationId": "publishWorkflow",
         "security": [
           {
@@ -3721,7 +4154,118 @@
               "schema": {
                 "type": "object",
                 "required": [],
-                "properties": {}
+                "properties": {
+                  "isActive": {
+                    "type": "boolean",
+                    "description": "Defaults to true."
+                  },
+                  "oncePerCustomer": {
+                    "type": "boolean",
+                    "description": "When true, a customer who already finished this automation is not enrolled again."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{id}/active": {
+      "post": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Switch a published workflow on or off",
+        "operationId": "setWorkflowActive",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Resource id"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "isActive"
+                ],
+                "properties": {
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                }
               }
             }
           }
@@ -3984,6 +4528,7 @@
           "Flows"
         ],
         "summary": "Create a static flow draft",
+        "description": "Field types match the dashboard: text, email, phone, number, textarea, dropdown, radio, checkbox, chips, date, calendar, optin, photo, document, heading, subheading, body, caption, image, image_carousel, rich_text, embedded_link, navigation_list, switch, and if. email, phone, and number stay typed inputs. Subheading and caption are text, not inputs.",
         "operationId": "createFlow",
         "security": [
           {
@@ -4075,7 +4620,7 @@
                         },
                         "fields": {
                           "type": "array",
-                          "description": "text is one line. textarea is a multi-line answer. radio with no options is Yes/No. dropdown, radio, and checkbox need options: [{ id, title }]. Do not send screen ids.",
+                          "description": "Same components as the dashboard flow builder. Inputs: text, email, phone, number, textarea, dropdown, radio, checkbox, chips, date, calendar, optin, photo, document. Display: heading, subheading, body, caption, image, image_carousel, rich_text, embedded_link. Logic: switch, if. Navigation: navigation_list. email, phone, and number are real input types, not plain text. heading, subheading, body, and caption are read-only text, not inputs. radio with no options is Yes/No. helperText is the line under a field. dropdown, radio, checkbox, and chips need options. A rich text screen contains only rich text. A navigation list screen contains only navigation lists and cannot be last. navigateTo on a list item is a 1-based screen number. Do not send screen ids.",
                           "items": {
                             "type": "object",
                             "properties": {
@@ -4083,12 +4628,30 @@
                                 "type": "string",
                                 "enum": [
                                   "text",
+                                  "email",
+                                  "phone",
+                                  "number",
                                   "textarea",
                                   "dropdown",
                                   "radio",
                                   "checkbox",
+                                  "chips",
                                   "date",
-                                  "optin"
+                                  "calendar",
+                                  "optin",
+                                  "heading",
+                                  "subheading",
+                                  "body",
+                                  "caption",
+                                  "photo",
+                                  "document",
+                                  "image",
+                                  "image_carousel",
+                                  "rich_text",
+                                  "embedded_link",
+                                  "navigation_list",
+                                  "switch",
+                                  "if"
                                 ]
                               },
                               "name": {
@@ -4097,8 +4660,15 @@
                               "label": {
                                 "type": "string"
                               },
+                              "text": {
+                                "type": "string",
+                                "description": "Display copy for heading, subheading, body, caption, or rich text."
+                              },
                               "required": {
                                 "type": "boolean"
+                              },
+                              "helperText": {
+                                "type": "string"
                               },
                               "options": {
                                 "type": "array",
@@ -4109,6 +4679,117 @@
                                       "type": "string"
                                     },
                                     "title": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "src": {
+                                "type": "string",
+                                "description": "Base64 image payload for an image component."
+                              },
+                              "altText": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string",
+                                "description": "HTTPS URL for an embedded link."
+                              },
+                              "minDate": {
+                                "type": "string",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "maxDate": {
+                                "type": "string",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "single",
+                                  "range"
+                                ]
+                              },
+                              "minSelected": {
+                                "type": "number"
+                              },
+                              "maxSelected": {
+                                "type": "number"
+                              },
+                              "images": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "src": {
+                                      "type": "string"
+                                    },
+                                    "altText": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "items": {
+                                "type": "array",
+                                "description": "Navigation list rows. navigateTo is the 1-based screen to open.",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "type": "string"
+                                    },
+                                    "navigateTo": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              },
+                              "condition": {
+                                "type": "string",
+                                "description": "If condition. Include ${form.field_name}."
+                              },
+                              "then": {
+                                "type": "object",
+                                "properties": {
+                                  "heading": {
+                                    "type": "string"
+                                  },
+                                  "body": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "else": {
+                                "type": "object",
+                                "properties": {
+                                  "heading": {
+                                    "type": "string"
+                                  },
+                                  "body": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "value": {
+                                "type": "string",
+                                "description": "Switch value, for example ${form.vehicle_type}."
+                              },
+                              "cases": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "heading": {
+                                      "type": "string"
+                                    },
+                                    "body": {
                                       "type": "string"
                                     }
                                   }
@@ -4153,6 +4834,7 @@
           "Flows"
         ],
         "summary": "Validate flow screens without calling Meta",
+        "description": "Field types match the dashboard: text, email, phone, number, textarea, dropdown, radio, checkbox, chips, date, calendar, optin, photo, document, heading, subheading, body, caption, image, image_carousel, rich_text, embedded_link, navigation_list, switch, and if.",
         "operationId": "validateFlow",
         "security": [
           {
@@ -4244,7 +4926,7 @@
                         },
                         "fields": {
                           "type": "array",
-                          "description": "text is one line. textarea is a multi-line answer. radio with no options is Yes/No. dropdown, radio, and checkbox need options: [{ id, title }]. Do not send screen ids.",
+                          "description": "Same components as the dashboard flow builder. Inputs: text, email, phone, number, textarea, dropdown, radio, checkbox, chips, date, calendar, optin, photo, document. Display: heading, subheading, body, caption, image, image_carousel, rich_text, embedded_link. Logic: switch, if. Navigation: navigation_list. email, phone, and number are real input types, not plain text. heading, subheading, body, and caption are read-only text, not inputs. radio with no options is Yes/No. helperText is the line under a field. dropdown, radio, checkbox, and chips need options. A rich text screen contains only rich text. A navigation list screen contains only navigation lists and cannot be last. navigateTo on a list item is a 1-based screen number. Do not send screen ids.",
                           "items": {
                             "type": "object",
                             "properties": {
@@ -4252,12 +4934,30 @@
                                 "type": "string",
                                 "enum": [
                                   "text",
+                                  "email",
+                                  "phone",
+                                  "number",
                                   "textarea",
                                   "dropdown",
                                   "radio",
                                   "checkbox",
+                                  "chips",
                                   "date",
-                                  "optin"
+                                  "calendar",
+                                  "optin",
+                                  "heading",
+                                  "subheading",
+                                  "body",
+                                  "caption",
+                                  "photo",
+                                  "document",
+                                  "image",
+                                  "image_carousel",
+                                  "rich_text",
+                                  "embedded_link",
+                                  "navigation_list",
+                                  "switch",
+                                  "if"
                                 ]
                               },
                               "name": {
@@ -4266,8 +4966,15 @@
                               "label": {
                                 "type": "string"
                               },
+                              "text": {
+                                "type": "string",
+                                "description": "Display copy for heading, subheading, body, caption, or rich text."
+                              },
                               "required": {
                                 "type": "boolean"
+                              },
+                              "helperText": {
+                                "type": "string"
                               },
                               "options": {
                                 "type": "array",
@@ -4278,6 +4985,117 @@
                                       "type": "string"
                                     },
                                     "title": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "src": {
+                                "type": "string",
+                                "description": "Base64 image payload for an image component."
+                              },
+                              "altText": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string",
+                                "description": "HTTPS URL for an embedded link."
+                              },
+                              "minDate": {
+                                "type": "string",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "maxDate": {
+                                "type": "string",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "single",
+                                  "range"
+                                ]
+                              },
+                              "minSelected": {
+                                "type": "number"
+                              },
+                              "maxSelected": {
+                                "type": "number"
+                              },
+                              "images": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "src": {
+                                      "type": "string"
+                                    },
+                                    "altText": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "items": {
+                                "type": "array",
+                                "description": "Navigation list rows. navigateTo is the 1-based screen to open.",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "type": "string"
+                                    },
+                                    "navigateTo": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              },
+                              "condition": {
+                                "type": "string",
+                                "description": "If condition. Include ${form.field_name}."
+                              },
+                              "then": {
+                                "type": "object",
+                                "properties": {
+                                  "heading": {
+                                    "type": "string"
+                                  },
+                                  "body": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "else": {
+                                "type": "object",
+                                "properties": {
+                                  "heading": {
+                                    "type": "string"
+                                  },
+                                  "body": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "value": {
+                                "type": "string",
+                                "description": "Switch value, for example ${form.vehicle_type}."
+                              },
+                              "cases": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "heading": {
+                                      "type": "string"
+                                    },
+                                    "body": {
                                       "type": "string"
                                     }
                                   }
@@ -4554,6 +5372,7 @@
           "Flows"
         ],
         "summary": "Update a flow draft",
+        "description": "Send the full screens. Field types match the dashboard: text, email, phone, number, textarea, dropdown, radio, checkbox, chips, date, calendar, optin, photo, document, heading, subheading, body, caption, image, image_carousel, rich_text, embedded_link, navigation_list, switch, and if. Keep each field type unless the caller asks to change it.",
         "operationId": "updateFlow",
         "security": [
           {
@@ -4666,7 +5485,7 @@
                         },
                         "fields": {
                           "type": "array",
-                          "description": "text is one line. textarea is a multi-line answer. radio with no options is Yes/No. dropdown, radio, and checkbox need options: [{ id, title }]. Do not send screen ids.",
+                          "description": "Same components as the dashboard flow builder. Inputs: text, email, phone, number, textarea, dropdown, radio, checkbox, chips, date, calendar, optin, photo, document. Display: heading, subheading, body, caption, image, image_carousel, rich_text, embedded_link. Logic: switch, if. Navigation: navigation_list. email, phone, and number are real input types, not plain text. heading, subheading, body, and caption are read-only text, not inputs. radio with no options is Yes/No. helperText is the line under a field. dropdown, radio, checkbox, and chips need options. A rich text screen contains only rich text. A navigation list screen contains only navigation lists and cannot be last. navigateTo on a list item is a 1-based screen number. Do not send screen ids.",
                           "items": {
                             "type": "object",
                             "properties": {
@@ -4674,12 +5493,30 @@
                                 "type": "string",
                                 "enum": [
                                   "text",
+                                  "email",
+                                  "phone",
+                                  "number",
                                   "textarea",
                                   "dropdown",
                                   "radio",
                                   "checkbox",
+                                  "chips",
                                   "date",
-                                  "optin"
+                                  "calendar",
+                                  "optin",
+                                  "heading",
+                                  "subheading",
+                                  "body",
+                                  "caption",
+                                  "photo",
+                                  "document",
+                                  "image",
+                                  "image_carousel",
+                                  "rich_text",
+                                  "embedded_link",
+                                  "navigation_list",
+                                  "switch",
+                                  "if"
                                 ]
                               },
                               "name": {
@@ -4688,8 +5525,15 @@
                               "label": {
                                 "type": "string"
                               },
+                              "text": {
+                                "type": "string",
+                                "description": "Display copy for heading, subheading, body, caption, or rich text."
+                              },
                               "required": {
                                 "type": "boolean"
+                              },
+                              "helperText": {
+                                "type": "string"
                               },
                               "options": {
                                 "type": "array",
@@ -4700,6 +5544,117 @@
                                       "type": "string"
                                     },
                                     "title": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "src": {
+                                "type": "string",
+                                "description": "Base64 image payload for an image component."
+                              },
+                              "altText": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string",
+                                "description": "HTTPS URL for an embedded link."
+                              },
+                              "minDate": {
+                                "type": "string",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "maxDate": {
+                                "type": "string",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "single",
+                                  "range"
+                                ]
+                              },
+                              "minSelected": {
+                                "type": "number"
+                              },
+                              "maxSelected": {
+                                "type": "number"
+                              },
+                              "images": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "src": {
+                                      "type": "string"
+                                    },
+                                    "altText": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "items": {
+                                "type": "array",
+                                "description": "Navigation list rows. navigateTo is the 1-based screen to open.",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "type": "string"
+                                    },
+                                    "navigateTo": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                }
+                              },
+                              "condition": {
+                                "type": "string",
+                                "description": "If condition. Include ${form.field_name}."
+                              },
+                              "then": {
+                                "type": "object",
+                                "properties": {
+                                  "heading": {
+                                    "type": "string"
+                                  },
+                                  "body": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "else": {
+                                "type": "object",
+                                "properties": {
+                                  "heading": {
+                                    "type": "string"
+                                  },
+                                  "body": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "value": {
+                                "type": "string",
+                                "description": "Switch value, for example ${form.vehicle_type}."
+                              },
+                              "cases": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "heading": {
+                                      "type": "string"
+                                    },
+                                    "body": {
                                       "type": "string"
                                     }
                                   }
@@ -5709,12 +6664,203 @@
         ]
       }
     },
+    "/ai-bots/{id}/knowledge/{sourceId}/retry": {
+      "post": {
+        "tags": [
+          "AI bots"
+        ],
+        "summary": "Retry a website, file, or FAQ ingest",
+        "description": "Starts the crawl again. A website url fetches many pages and takes several minutes. The call returns while crawling continues.",
+        "operationId": "retryAiBotKnowledge",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Resource id"
+          },
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Knowledge source id"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai-bots/{id}/knowledge/{sourceId}": {
+      "delete": {
+        "tags": [
+          "AI bots"
+        ],
+        "summary": "Remove a knowledge source",
+        "description": "Removes a failed or unwanted source so a stuck bot can leave training.",
+        "operationId": "deleteAiBotKnowledge",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Resource id"
+          },
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Knowledge source id"
+          }
+        ]
+      }
+    },
     "/ai-bots/{id}/knowledge": {
       "get": {
         "tags": [
           "AI bots"
         ],
         "summary": "List knowledge sources",
+        "description": "Returns every source. A failed source includes status failed and errorMessage. A website crawl stays crawling or processing for several minutes while pagesFetched increases. That is not an error.",
         "operationId": "listAiBotKnowledge",
         "security": [
           {
@@ -6098,6 +7244,102 @@
         }
       }
     },
+    "/ai-bots/{id}/disable": {
+      "post": {
+        "tags": [
+          "AI bots"
+        ],
+        "summary": "Turn an AI bot off",
+        "operationId": "disableAiBot",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Resource id"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/broadcasts": {
       "get": {
         "tags": [
@@ -6183,6 +7425,7 @@
           "Broadcasts"
         ],
         "summary": "Create a broadcast draft",
+        "description": "Saves a PENDING draft and does not send it. The audience can be a label, not only phone numbers. labelIds is an array of label ids. label is one name or id. labels is one name, one id, or a list. These fields are read together. contactPhones is optional when a label is set. Each placeholder is either the same value for everyone or a contact field. A contact field also needs emptyBehavior: default or skip. A media header uses the template sample or headerMediaUrl. Missing choices are returned as questions instead of a saved draft. Template category, components, and variable mappings are copied from the approved template.",
         "operationId": "createBroadcast",
         "security": [
           {
@@ -6258,14 +7501,106 @@
                   "name": {
                     "type": "string"
                   },
+                  "label": {
+                    "type": "string",
+                    "description": "One label id or name from GET /labels. Example: onboard_29oct. Every contact with this label is included, except opted-out contacts. Phone numbers are not required."
+                  },
                   "contactPhones": {
                     "type": "array",
                     "items": {
                       "type": "string"
-                    }
+                    },
+                    "description": "Phone numbers with country code. Optional when label is set. Kept on the draft. The draft is not sent."
                   },
-                  "scheduledDateTime": {
-                    "type": "string"
+                  "labelIds": {
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "description": "Label ids from GET /labels. Pass an array such as [\"6ae4e79ba57aedb415d2d1aa\"]. A single id string is also accepted. Read together with label and labels."
+                  },
+                  "labels": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "One label or several. Each item is a label id, a label name, or { id, name }. Can be sent together with labelIds. Opted-out contacts are skipped."
+                  },
+                  "variables": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "static",
+                                "contact_field"
+                              ]
+                            },
+                            "staticValue": {
+                              "type": "string"
+                            },
+                            "contactField": {
+                              "type": "string"
+                            },
+                            "emptyBehavior": {
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "skip"
+                              ]
+                            },
+                            "emptyDefault": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "description": "One entry per {{name}}. A string means the same value for everyone. An object is { mode: \"static\", staticValue } or { mode: \"contact_field\", contactField, emptyBehavior, emptyDefault }. contactField is firstName, lastName, phoneNumber, or an attribute id or name. emptyBehavior is default or skip. When a choice is missing, the response asks the caller instead of guessing."
+                  },
+                  "useTemplateHeader": {
+                    "type": "boolean",
+                    "description": "True uses the template sample image, video, or document. Ask before setting this."
+                  },
+                  "headerMediaUrl": {
+                    "type": "string",
+                    "description": "Public https URL for a different header file. Ask before setting this."
                   },
                   "phoneNumberRef": {
                     "type": "string",
@@ -6493,7 +7828,7 @@
           "Broadcasts"
         ],
         "summary": "Schedule a broadcast",
-        "description": "scheduledDateTime must be at least 5 minutes from now and within 30 days.",
+        "description": "Schedule a saved broadcast in this API. Do not send the caller to the dashboard. scheduledDateTime must be at least 5 minutes from now and within 30 days. An offset or Z is stored as that instant. A value without a zone is read in the account profile timezone.",
         "operationId": "scheduleBroadcast",
         "security": [
           {
@@ -7314,6 +8649,170 @@
         ]
       }
     },
+    "/teammates": {
+      "get": {
+        "tags": [
+          "Team"
+        ],
+        "summary": "List teammate ids",
+        "description": "People who can own a conversation. teammates[].id is the assigneeId when assigneeType is user. The owner id is an email. A member id is that person's user id. teams[].id is also included. Bot ids come from GET /ai-bots.",
+        "operationId": "listTeammates",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      }
+    },
+    "/teams": {
+      "get": {
+        "tags": [
+          "Team"
+        ],
+        "summary": "List team ids",
+        "description": "Teams that can own a conversation. teams[].id is the assigneeId when assigneeType is team. Person ids come from GET /teammates.",
+        "operationId": "listTeams",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      }
+    },
     "/conversations/{id}/assignment": {
       "post": {
         "tags": [
@@ -7407,10 +8906,18 @@
                 ],
                 "properties": {
                   "assigneeType": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "unassigned",
+                      "user",
+                      "bot",
+                      "team"
+                    ],
+                    "description": "unassigned, user, bot, or team."
                   },
                   "assigneeId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "teammates[].id from GET /teammates for user, an AI bot id for bot, teams[].id from GET /teams for team. Omit for unassigned."
                   },
                   "assigneeLabel": {
                     "type": "string"
@@ -7646,7 +9153,7 @@
           "Conversations"
         ],
         "summary": "Send a session media message",
-        "description": "Requires an open customer-service window. mediaType is image, video, or document. Send mediaBase64 or a public mediaUrl from POST /media. JPEG and PNG up to 5 MB, MP4 up to 16 MB, PDF up to 100 MB.",
+        "description": "Requires an open customer-service window. A closed window returns WINDOW_CLOSED before WhatsApp is called. mediaType is image, video, or document. caption is sent and stored for all three, including PDFs. Send mediaBase64 or a public mediaUrl from POST /media. JPEG and PNG up to 5 MB, MP4 up to 16 MB, PDF up to 100 MB.",
         "operationId": "sendConversationMedia",
         "security": [
           {
@@ -9146,10 +10653,10 @@
           "contact": {
             "type": "object",
             "nullable": true,
+            "description": "Saved contact. Null when the number is not saved. An unsaved number does not return a contact with an empty id.",
             "properties": {
               "id": {
-                "type": "string",
-                "nullable": true
+                "type": "string"
               },
               "firstName": {
                 "type": "string"
@@ -9211,7 +10718,15 @@
           },
           "text": {
             "type": "string",
-            "description": "Human-readable preview text."
+            "description": "Human-readable preview. For a document this is the caption when one was sent, otherwise the file name."
+          },
+          "caption": {
+            "type": "string",
+            "description": "Caption sent with an image, video, or document."
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Document file name. Separate from caption."
           },
           "createdAt": {
             "type": "string",

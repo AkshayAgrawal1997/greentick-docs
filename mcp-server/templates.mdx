@@ -39,7 +39,7 @@ The assistant creates a new header image only with `generate_template`. It does 
     Before `confirmed: true`, the assistant tells you that creating the header image takes a few minutes. It sends that message before the tool call. The confirmed call uses a new `idempotencyKey`.
   </Step>
   <Step title="Show the image">
-    When the result includes `headerImageUrl`, the assistant fetches that public URL, shows the image in the reply, and includes the link. The tool result does not include image bytes. A blocked prompt is rewritten and called again with a new `idempotencyKey`. A blocked prompt does not go to `create_template`.
+    The header image stays on the template. The result does not include an image file or a link to one. A blocked prompt is rewritten and called again with a new `idempotencyKey`. A blocked prompt does not go to `create_template`.
   </Step>
 </Steps>
 

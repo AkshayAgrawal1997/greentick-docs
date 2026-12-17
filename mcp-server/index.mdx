@@ -30,6 +30,8 @@ sequenceDiagram
 
 GreenTick sends a fixed set of instructions with the server. The assistant does not send, publish, schedule, enroll, or enable anything until you ask for that action in the conversation. Those stop conditions are written out in [Rules](/mcp-server/rules).
 
+Suggested replies, AI bot replies, and template drafts are written by another model, not by Claude. The account owner chooses the bot model. OpenAI, Google, or Anthropic runs that model. OpenAI writes the template drafts.
+
 ## What you can ask it to do
 
 | Job | Where to start |
@@ -82,6 +84,6 @@ A connected assistant calls `list_templates` and returns the approved set. Sendi
     An expired plan returns `403` with `PLAN_EXPIRED`. The assistant does not retry until you renew on **Manage Plan**. A missing or expired sign-in returns `401` with `UNAUTHORIZED`. Connect the server again and sign in.
   </Accordion>
   <Accordion title="Do I need a separate model API key?">
-    No. Claude, Cursor, or whichever client you use provides the model. GreenTick checks the sign-in from the connect screen.
+    No. You do not bring your own model key. Suggested replies, AI bot replies, and template drafts are written by another model, not by Claude. The account owner chooses the bot model. OpenAI, Google, or Anthropic runs that model. OpenAI writes the template drafts. The assistant you talk to is still Claude, Cursor, or the other client you connected.
   </Accordion>
 </AccordionGroup>

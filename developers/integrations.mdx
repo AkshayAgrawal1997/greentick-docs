@@ -1,10 +1,16 @@
 ---
 title: "Integrations"
-description: "Send WhatsApp from Google Sheets today, and see which other tools are still marked coming soon."
-keywords: ["Google Sheets", "integrations", "Zapier", "HubSpot"]
+description: "Send WhatsApp from Google Sheets, Zapier, Pabbly Connect and n8n with one GreenTick API key, and see which other tools are still coming."
+keywords:
+  - "Google Sheets"
+  - "integrations"
+  - "Zapier"
+  - "Pabbly Connect"
+  - "n8n"
+  - "HubSpot"
 ---
 
-Open **Integrations** in the dashboard. Google Sheets is available. HubSpot, Make, n8n, Zapier, and Zoho are listed as coming soon. You can still call the [Developer API](/developers/overview) from your own server, and you can connect the [MCP server](/mcp-server) with an API key.
+GreenTick connects to Google Sheets, Zapier, Pabbly Connect and n8n with the same Developer API key. Google Sheets is set up from **Integrations** in the dashboard. Zapier, Pabbly Connect and n8n are set up inside those platforms, where you add the GreenTick app and paste your key. You can still call the [Developer API](/developers/overview) from your own server, and you can connect the [MCP server](/mcp-server) with an API key.
 
 ## Google Sheets
 
@@ -26,20 +32,26 @@ For a **new row** rule, rows that already existed when you saved the rule are no
 
 If the plan expires, GreenTick turns every rule off and keeps the key. After you renew, set the rules back to active.
 
-## Tools marked coming soon
+## Zapier, Pabbly Connect and n8n
 
-The Integrations page does not connect these yet:
+Each platform has a GreenTick app that sends approved templates, manages contacts, labels and attributes, and can start an automation on a GreenTick event. Its trigger registers a subscription under **Developer → Webhooks**.
 
-- HubSpot
-- Make
-- n8n
-- Zapier
-- Zoho
+<Columns cols={3}>
+  <Card title="Zapier" icon="bolt" href="/integrations/zapier">
+    Send templates from any Zap and start Zaps on message events.
+  </Card>
 
-When they ship, each one will ask for the same Developer API key and will register webhooks under **Developer → Webhooks**. Until then, use `POST /v1/messages` and [webhooks](/developers/webhooks) from your own app.
+  <Card title="Pabbly Connect" icon="diagram-project" href="/integrations/pabbly-connect">
+    Send templates and find or update contacts from Pabbly workflows.
+  </Card>
 
-The MCP server is separate from that card. Connect it with the same API key. See [MCP](/mcp-server).
+  <Card title="n8n" icon="share-nodes" href="/integrations/n8n">
+    Use the verified GreenTick node on n8n Cloud or self-hosted.
+  </Card>
+</Columns>
 
-<Info>
-  Pabbly is not listed in the dashboard. Use the API directly if you need a custom connection.
-</Info>
+## Still coming
+
+HubSpot and Zoho are not connected yet. When they ship, each one will ask for the same Developer API key and will register webhooks under **Developer → Webhooks**. Until then, use `POST /v1/messages` and [webhooks](/developers/webhooks) from your own app.
+
+The MCP server is separate from these integrations. Connect it with the same API key. See [MCP](/mcp-server).

@@ -1,0 +1,66 @@
+---
+title: "Pabbly Connect"
+description: "Send approved WhatsApp templates from Pabbly Connect workflows, find and update GreenTick contacts, and start workflows on GreenTick events."
+keywords:
+  - "Pabbly Connect"
+  - "Pabbly"
+  - "workflow"
+  - "no-code"
+  - "Send Message"
+  - "Watch Events"
+---
+
+The GreenTick app on Pabbly Connect links your WhatsApp Business number to the apps Pabbly connects. A workflow can send an approved template when a lead, order or payment arrives, find and update GreenTick contacts, or start on a GreenTick event. You connect it with your GreenTick API key, with no webhooks or code to set up.
+
+## Before you start
+
+- A GreenTick account with an API key from **Developer**. See [Create a key](/developers/overview#create-a-key).
+- A WhatsApp Business number connected to GreenTick. See [Connect WhatsApp](/connect-whatsapp).
+- At least one approved [template](/messaging/templates).
+- A Pabbly Connect account. Its free plan includes 100 tasks a month for two-step workflows (one trigger and one action). Multi-step workflows need a paid Pabbly plan.
+
+## Send a template from a workflow
+
+<Steps>
+  <Step title="Create a workflow and pick a trigger">
+    In Pabbly Connect, click **Create Workflow** and name it. Choose the app and event that start it, for example **Google Sheets** with **New or Updated Spreadsheet Row**.
+  </Step>
+  <Step title="Add GreenTick as the action">
+    Click the plus below the trigger. Under **Choose App**, pick **GreenTick**, then set **App Event** to **Send Message**.
+  </Step>
+  <Step title="Connect your GreenTick account">
+    Click **Connect** and paste your `gt_live_…` API key. Pabbly saves the connection, so you only do this once.
+  </Step>
+  <Step title="Pick a template and map the fields">
+    Choose the sending WhatsApp number, an approved template and its language. A field appears for each template variable. Map the customer's phone number (with country code) and the other values from the trigger step.
+  </Step>
+  <Step title="Test, then turn it on">
+    Click **Save & Send Test Request** to send a real message to your own number. If it arrives, switch the workflow on.
+  </Step>
+</Steps>
+
+## Trigger and actions
+
+| Trigger or action | What it does |
+| --- | --- |
+| **Watch Events** (trigger) | Starts a workflow when the GreenTick event you pick happens, for example a new incoming message |
+| **Send Message** | Sends an approved template and fills its variables |
+| **Create Contact**, **Update Contact** | Adds a contact to GreenTick or updates an existing one |
+| **Find Contact**, **List Contacts** | Looks up a contact by name or phone number, or returns a list of contacts |
+| **Create, Update or Delete Label** | Manages the labels you use to segment contacts |
+| **Create, Update or Delete Attribute** | Manages custom contact fields, such as city or order ID |
+
+The trigger uses GreenTick [webhooks](/developers/webhooks). The subscription it creates is listed under **Developer → Webhooks**.
+
+## Good to know
+
+- Send numbers with the country code and digits only, for example `919876543210`. Pabbly's **Text Formatter** can clean a number, and it doesn't use a task.
+- A workflow that messages someone first must use an approved template. Free-form text only works inside the 24-hour customer service window.
+- Each action that runs uses one Pabbly task. Triggers and internal steps such as **Filter**, **Router** and **Text Formatter** are free. Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
+- If the same person gets a message twice, the trigger fired twice (for example, when a sheet row is edited). Use a new-rows-only trigger event or add a **Filter** step.
+
+<Warning>
+  A phone number in another app is not consent. Only message customers who opted in to WhatsApp messages from you. See Meta's guidance on [getting opt-in](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in).
+</Warning>
+
+The full walkthrough with ready-made workflows is on [greentick.ai](https://greentick.ai/pabbly-connect-whatsapp-integration/).

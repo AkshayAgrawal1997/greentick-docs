@@ -1,0 +1,66 @@
+---
+title: "Zapier"
+description: "Send approved WhatsApp templates from any Zap, sync GreenTick contacts, and start Zaps when a WhatsApp message is received or delivered."
+keywords:
+  - "Zapier"
+  - "Zap"
+  - "no-code"
+  - "automation"
+  - "Send a Message"
+  - "Watch for Messages"
+---
+
+The GreenTick app on Zapier connects your WhatsApp Business number to the apps you already use. A Zap can send an approved template when something happens in another app, keep your GreenTick contacts in sync, or start when a WhatsApp message is received. GreenTick is a free app on Zapier, and you connect it with your GreenTick API key.
+
+## Before you start
+
+- A GreenTick account with an API key from **Developer**. See [Create a key](/developers/overview#create-a-key).
+- A WhatsApp Business number connected to GreenTick. See [Connect WhatsApp](/connect-whatsapp).
+- At least one approved [template](/messaging/templates).
+- A Zapier account. Zapier's free plan covers two-step Zaps (one trigger and one action). Multi-step Zaps need a paid Zapier plan.
+
+## Send a template from a Zap
+
+<Steps>
+  <Step title="Create a Zap and pick a trigger">
+    In Zapier, click **Create**, then **Zap**. Choose the app and event that start it, for example **Facebook Lead Ads** with **New Lead**.
+  </Step>
+  <Step title="Add GreenTick as the action">
+    Search for **GreenTick** and choose the **Send a Message** action.
+  </Step>
+  <Step title="Connect your GreenTick account">
+    When Zapier asks, paste your `gt_live_…` API key. Zapier saves the connection, so you only do this once.
+  </Step>
+  <Step title="Pick a template and map the fields">
+    Choose the sending number and an approved template. A field appears for each template variable, plus the header and button if the template has them. Map the customer's phone number (with country code) and the other values from the trigger step.
+  </Step>
+  <Step title="Test, then publish">
+    Click **Test step** to send a real message to your own number. If it arrives, publish the Zap.
+  </Step>
+</Steps>
+
+## Trigger and actions
+
+| Trigger or action | What it does |
+| --- | --- |
+| **Watch for Messages** (trigger) | Starts a Zap on a GreenTick event: a message is received, sent, delivered, read or fails, or a catalog order arrives |
+| **Send a Message** | Sends an approved template and fills its variables, header and buttons |
+| **Create a Contact**, **Update a Contact** | Adds a contact to GreenTick or updates an existing one |
+| **List Contacts** | Returns contacts to use in later steps |
+| **Create, Update or Delete a Label** | Manages the labels you use to segment contacts |
+| **Create, Update or Delete an Attribute** | Manages custom contact fields, such as city or order ID |
+
+The trigger uses GreenTick [webhooks](/developers/webhooks). The subscription it creates is listed under **Developer → Webhooks**.
+
+## Good to know
+
+- Send numbers with the country code and digits only, for example `919876543210`. Zapier's Formatter step can clean a number before the GreenTick step.
+- A Zap that messages someone first must use an approved template. Free-form text only works inside the 24-hour customer service window.
+- Each action that runs uses one Zapier task. Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
+- If the same person gets a message twice, the trigger fired twice (for example, when a form entry is edited). Add a **Filter** step or use a new-records-only trigger event.
+
+<Warning>
+  A phone number in another app is not consent. Only message customers who opted in to WhatsApp messages from you. See Meta's guidance on [getting opt-in](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in).
+</Warning>
+
+The full walkthrough with ready-made Zaps is on [greentick.ai](https://greentick.ai/zapier-whatsapp-integration/).

@@ -1,0 +1,67 @@
+---
+title: "n8n"
+description: "Use the verified GreenTick node in n8n to send approved WhatsApp templates, manage contacts, labels and attributes, and react to new chats."
+keywords:
+  - "n8n"
+  - "verified node"
+  - "workflow"
+  - "self-hosted"
+  - "Send Template"
+  - "GreenTick Trigger"
+---
+
+The verified GreenTick node for n8n adds WhatsApp to any workflow on n8n Cloud or a self-hosted instance. It sends approved templates, manages contacts, labels and attributes, and can start a workflow when a new WhatsApp message arrives. You connect it with your GreenTick API key.
+
+## Before you start
+
+- A GreenTick account with an API key from **Developer**. See [Create a key](/developers/overview#create-a-key).
+- A WhatsApp Business number connected to GreenTick. See [Connect WhatsApp](/connect-whatsapp).
+- At least one approved [template](/messaging/templates).
+- An n8n Cloud or self-hosted instance. An instance owner or admin installs the verified GreenTick node once, and everyone on the instance can use it.
+
+## Send a template from a workflow
+
+<Steps>
+  <Step title="Create a workflow and add a trigger">
+    In n8n, create a workflow and add the node that starts it, for example the **Google Sheets** trigger with the **Row Added** event.
+  </Step>
+  <Step title="Add the GreenTick node">
+    Click the plus after the trigger and search for **GreenTick**. Pick the **Message** resource and the **Send Template** operation. The first time, an owner or admin clicks **Install** on the verified node.
+  </Step>
+  <Step title="Connect your GreenTick account">
+    Under **Credential**, create a GreenTick credential and paste your `gt_live_…` API key. n8n saves it, so you only do this once.
+  </Step>
+  <Step title="Pick a template and map the fields">
+    Choose the sending WhatsApp number and an approved template. Drag the customer's phone number (with country code) into **To**, set **Mapping Column Mode** to **Map Each Column Manually**, and fill each template variable.
+  </Step>
+  <Step title="Test, then publish">
+    Click **Execute step** to send a real message to your own number. If it arrives, publish the workflow.
+  </Step>
+</Steps>
+
+## Trigger and actions
+
+| Trigger or action | What it does |
+| --- | --- |
+| **GreenTick Trigger** | Starts a workflow when a new WhatsApp message arrives, with the sender's number and the message text |
+| **Send Template** | Sends an approved template and fills its variables |
+| **Create Contact**, **Update Contact** | Adds a contact to GreenTick, or finds one by phone number and updates the fields you fill in |
+| **List Contacts** | Returns your contacts, optionally filtered by one label |
+| **Create, Update or Delete Label** | Manages the labels you use to segment contacts |
+| **Create, Update or Delete Attribute** | Manages custom contact fields, such as city or order ID |
+
+The trigger uses GreenTick [webhooks](/developers/webhooks). The subscription it creates is listed under **Developer → Webhooks**.
+
+## Good to know
+
+- Send numbers with the country code and digits only, for example `919876543210`. An expression such as `{{ $json.phone.replace(/\D/g, '') }}` strips spaces and symbols.
+- If GreenTick doesn't appear in the nodes panel, only an instance owner or admin can install verified nodes. On n8n Cloud, check that verified community nodes are turned on in the Cloud admin panel.
+- A workflow that messages someone first must use an approved template. Free-form text only works inside the 24-hour customer service window.
+- On n8n Cloud, one execution is one full run of a workflow, however many steps it has. Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
+- If the same person gets a message twice, the trigger fired twice. Use **Row Added** instead of **Row Added or Updated**, or add n8n's **Remove Duplicates** node before GreenTick.
+
+<Warning>
+  A phone number in another app is not consent. Only message customers who opted in to WhatsApp messages from you. See Meta's guidance on [getting opt-in](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in).
+</Warning>
+
+The node is listed on [n8n.io](https://n8n.io/integrations/greentick). The full walkthrough with ready-made workflows is on [greentick.ai](https://greentick.ai/n8n-whatsapp-integration/).

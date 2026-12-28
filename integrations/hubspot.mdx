@@ -1,0 +1,64 @@
+---
+title: "HubSpot"
+description: "Add the GreenTick Send a message action to HubSpot workflows and send approved WhatsApp templates when contacts fill forms or change stage."
+keywords:
+  - "HubSpot"
+  - "workflow"
+  - "CRM"
+  - "Send a message"
+  - "contact workflow"
+---
+
+The GreenTick app for HubSpot adds a **Send a message** action to your workflows. When a contact fills a form, becomes a customer or reaches a date you set, the workflow sends an approved WhatsApp template from your business number. You connect it with your GreenTick API key.
+
+## Before you start
+
+- A GreenTick account with an API key from **Developer**. See [Create a key](/developers/overview#create-a-key).
+- A WhatsApp Business number connected to GreenTick. See [Connect WhatsApp](/connect-whatsapp).
+- At least one approved [template](/messaging/templates).
+- A HubSpot plan with workflows (Professional or Enterprise) and permission to edit workflows.
+
+## Send a template from a workflow
+
+<Steps>
+  <Step title="Create a contact workflow and set the trigger">
+    In HubSpot, go to **Automation → Workflows** and create a contact-based workflow. Under **Trigger enrollment for contacts**, choose when contacts join, for example **Manually triggered only** or a form submission.
+  </Step>
+  <Step title="Add the GreenTick action">
+    Click the plus below the trigger, find **GreenTick** in the actions list and pick **Send a message**.
+  </Step>
+  <Step title="Connect your GreenTick account">
+    When HubSpot asks, connect GreenTick with your `gt_live_…` API key. You only do this once for your HubSpot account.
+  </Step>
+  <Step title="Pick a template and fill the fields">
+    Set **Target record** to the enrolled contact, choose the sending WhatsApp number and an approved template. Put the phone number (with country code) in **To**, then pick each template variable and give it a value.
+  </Step>
+  <Step title="Test, then turn it on">
+    Click **Save**, then **Test** to send the message to one contact, such as yourself. If it arrives, turn the workflow on.
+  </Step>
+</Steps>
+
+## Action fields
+
+| Field | What it does |
+| --- | --- |
+| **Target record** | The HubSpot record the message is for, usually the enrolled contact |
+| **WhatsApp number** | The GreenTick business number that sends the message |
+| **To** | The customer's phone number with the country code, for example `919876543210` |
+| **Template** | The approved template to send, loaded from your GreenTick account |
+| **Variable** and **Value** | Pick a template variable, such as `full_name`, and give it a value. Choose **Yes** in **Add another variable?** to fill the next one |
+| **Header media URL** | A link to the image, video or document for templates with a media header |
+
+## Good to know
+
+- If GreenTick isn't in the actions list, check that the app is installed in your HubSpot account and connected with your API key. The action shows in contact-based workflows.
+- HubSpot phone properties are often saved with spaces, dashes or a plus sign. Send the number with its country code and digits only.
+- If a variable arrives blank, the contact property you used is empty. Test with a contact whose record is complete.
+- If a contact gets the message twice, they enrolled twice. Check re-enrollment under the trigger's details.
+- Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
+
+<Warning>
+  A phone number in your CRM is not consent. Only message contacts who opted in to WhatsApp messages from you. See Meta's guidance on [getting opt-in](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in).
+</Warning>
+
+The full walkthrough with ready-made workflows is on [greentick.ai](https://greentick.ai/hubspot-whatsapp-integration/).

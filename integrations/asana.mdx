@@ -1,0 +1,65 @@
+---
+title: "Asana"
+description: "Add the GreenTick action to Asana automations and send approved WhatsApp templates when tasks are added, moved or completed in a project."
+keywords:
+  - "Asana"
+  - "automation"
+  - "rules"
+  - "project"
+  - "Send a WhatsApp template"
+---
+
+The GreenTick app for Asana adds a **Send a WhatsApp template** action to your project automations. When a task lands in a project, moves to a section or is completed, Asana sends an approved WhatsApp template from your business number, and can post the result as a comment on the task. You connect it with your GreenTick API key.
+
+## Before you start
+
+- A GreenTick account with an API key from **Developer**. See [Create a key](/developers/overview#create-a-key).
+- A WhatsApp Business number connected to GreenTick. See [Connect WhatsApp](/connect-whatsapp).
+- At least one approved [template](/messaging/templates).
+- An Asana paid plan, from Starter up, for automations with app actions.
+- A phone number custom field in your project, so each task carries the customer's number.
+
+## Send a template from an automation
+
+<Steps>
+  <Step title="Open your project and add an automation">
+    In Asana, open the project, go to its automations and create a new one. Pick the trigger, for example **Automation is run manually** or a task added to a section.
+  </Step>
+  <Step title="Add the GreenTick action">
+    Add an action, find **GreenTick** and choose **Send a WhatsApp template**.
+  </Step>
+  <Step title="Connect your GreenTick account">
+    When Asana asks, connect GreenTick with your `gt_live_…` API key. You only do this once. Your workspace admin may need to approve the app first.
+  </Step>
+  <Step title="Pick a template and fill the fields">
+    Choose **Send from WhatsApp number** and an approved template. In **Customer phone with country code**, use `{{field:Phone}}` to pull the number from the task's custom field, then fill each template variable.
+  </Step>
+  <Step title="Test, then turn it on">
+    Keep **Add a comment with the result** ticked and run the automation on a test task with your own number. The comment on the task shows whether the message was sent.
+  </Step>
+</Steps>
+
+## Action fields
+
+| Field | What it does |
+| --- | --- |
+| **Choose action** | Pick **Send a WhatsApp template** |
+| **Send from WhatsApp number** | The GreenTick business number that sends the message |
+| **Customer phone with country code** | The customer's number. Type it, or use `{{field:Phone}}` to take it from a custom field |
+| **Approved template** | The approved template to send, loaded from your GreenTick account |
+| **Template variables** | One field per variable, such as `{{full_name}}`. Type a value or pull one from a custom field |
+| **Add a comment with the result** | Posts a comment on the task saying whether the message was sent |
+
+## Good to know
+
+- If GreenTick isn't in the actions list, check that the app is allowed in your workspace and connected with your API key.
+- Store numbers in the custom field with the country code and digits only, for example `919876543210`.
+- If a variable arrives blank, the custom field it pulls from is empty on that task.
+- If a task gets the message twice, it met the trigger twice, for example it was moved out of a section and back. Use a trigger that happens once, such as **Task is marked complete**.
+- Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
+
+<Warning>
+  A phone number on a task is not consent. Only message customers who opted in to WhatsApp messages from you. See Meta's guidance on [getting opt-in](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in).
+</Warning>
+
+The full walkthrough with ready-made automations is on [greentick.ai](https://greentick.ai/asana-whatsapp-integration/).

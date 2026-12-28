@@ -1,0 +1,70 @@
+---
+title: "Airtable"
+description: "Use the GreenTick Airtable extension to send approved WhatsApp templates to selected records or a whole view, and log message events with webhooks."
+keywords:
+  - "Airtable"
+  - "extension"
+  - "base"
+  - "automation"
+  - "webhook"
+  - "Send a WhatsApp template"
+---
+
+The GreenTick extension for Airtable sends approved WhatsApp templates to the records in your base. Pick a table, map the phone field and template variables, then send to the records you selected or to everyone in a view. Its **Triggers** tab can also send GreenTick message events to an Airtable automation. You connect it with your GreenTick API key.
+
+## Before you start
+
+- A GreenTick account with an API key from **Developer**. See [Create a key](/developers/overview#create-a-key).
+- A WhatsApp Business number connected to GreenTick. See [Connect WhatsApp](/connect-whatsapp).
+- At least one approved [template](/messaging/templates) with named variables, such as `{{full_name}}`.
+- A paid Airtable plan (extensions are a paid-plan feature) and creator access to the base.
+- A table with a phone field that holds numbers with the country code.
+
+## Send a template to records
+
+<Steps>
+  <Step title="Add the GreenTick extension to your base">
+    Open the base, open the **Extensions** panel, add an extension and choose **GreenTick**.
+  </Step>
+  <Step title="Connect your GreenTick account">
+    Paste your `gt_live_…` API key when the extension asks. You do this once per base.
+  </Step>
+  <Step title="Pick the action and the table">
+    Under **Actions**, choose **Message: Send a WhatsApp template**, keep **Run now** selected and pick your table, for example Contacts. To send from an Airtable automation instead, choose **Use in an automation**.
+  </Step>
+  <Step title="Map the fields">
+    Set **Phone number** to your phone field, choose the sending WhatsApp number and an approved template. Map each variable to a field, such as `full_name` to Name. Optionally pick a text field in **Save the result to**.
+  </Step>
+  <Step title="Choose the records and send">
+    Pick **Selected** to send to the records you ticked, or **All in a view** to send to everyone in a view. Click **Send a WhatsApp template**, then check the result field for Sent or the error.
+  </Step>
+</Steps>
+
+## Action fields
+
+| Field | What it does |
+| --- | --- |
+| **Table** | The table that holds your contacts |
+| **Phone number** | The field with each customer's number, including the country code |
+| **WhatsApp number** | The GreenTick business number that sends the message |
+| **Template** and variables | An approved template with named variables. Map each variable to a field |
+| **Save the result to** | Optional. Writes Sent or the error to a text field on each record |
+| **Records** | **Selected** sends to the records you ticked. **All in a view** sends to every record in a view |
+
+## Log message events with Triggers
+
+The **Triggers** tab sends GreenTick [webhooks](/developers/webhooks) for the number you pick to an Airtable automation. Events include a message received, sent, delivered, read or failed. In Airtable, build an automation that starts with **When webhook received** and adds a **Create record** action, so each event becomes a row in your base.
+
+## Good to know
+
+- The extension lists only approved templates with named variables. Templates with numbered variables such as `{{1}}` don't appear.
+- If you can't add the extension, the workspace needs a paid plan and you need creator access to the base.
+- If a variable arrives blank, the mapped field is empty on that record. Filter the view to records where it isn't empty.
+- To avoid sending a view twice, save the result to a field and filter the view to records where it is empty.
+- Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
+
+<Warning>
+  A phone number in a base is not consent. Only message customers who opted in to WhatsApp messages from you. See Meta's guidance on [getting opt-in](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in).
+</Warning>
+
+The full walkthrough with ready-made examples is on [greentick.ai](https://greentick.ai/airtable-whatsapp-integration/).

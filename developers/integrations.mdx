@@ -1,6 +1,6 @@
 ---
 title: "Integrations"
-description: "Send WhatsApp from Google Sheets, Zapier, Pabbly Connect and n8n with one GreenTick API key, and see which other tools are still coming."
+description: "Send WhatsApp from Google Sheets, Zapier, Make, n8n, HubSpot, Zoho CRM and more with one GreenTick API key. Find the setup guide for each tool."
 keywords:
   - "Google Sheets"
   - "integrations"
@@ -10,7 +10,7 @@ keywords:
   - "HubSpot"
 ---
 
-GreenTick connects to Google Sheets, Zapier, Pabbly Connect and n8n with the same Developer API key. Google Sheets is set up from **Integrations** in the dashboard. Zapier, Pabbly Connect and n8n are set up inside those platforms, where you add the GreenTick app and paste your key. You can still call the [Developer API](/developers/overview) from your own server, and you can connect the [MCP server](/mcp-server) with an API key.
+GreenTick connects to Google Sheets, automation platforms and CRMs with the same Developer API key. Google Sheets is set up from **Integrations** in the dashboard. The others are set up inside each tool, where you add the GreenTick app and paste your key. You can still call the [Developer API](/developers/overview) from your own server, and you can connect the [MCP server](/mcp-server) with an API key.
 
 ## Google Sheets
 
@@ -32,7 +32,7 @@ For a **new row** rule, rows that already existed when you saved the rule are no
 
 If the plan expires, GreenTick turns every rule off and keeps the key. After you renew, set the rules back to active.
 
-## Zapier, Pabbly Connect and n8n
+## Automation platforms
 
 Each platform has a GreenTick app that sends approved templates, manages contacts, labels and attributes, and can start an automation on a GreenTick event. Its trigger registers a subscription under **Developer → Webhooks**.
 
@@ -48,10 +48,38 @@ Each platform has a GreenTick app that sends approved templates, manages contact
   <Card title="n8n" icon="share-nodes" href="/integrations/n8n">
     Use the verified GreenTick node on n8n Cloud or self-hosted.
   </Card>
+
+  <Card title="Make" icon="gears" href="/integrations/make">
+    Send templates and sync contacts from any Make scenario.
+  </Card>
+
+  <Card title="Activepieces" icon="puzzle-piece" href="/integrations/activepieces">
+    Use the GreenTick piece in any Activepieces flow.
+  </Card>
 </Columns>
 
-## Still coming
+## CRMs and work tools
 
-HubSpot and Zoho are not connected yet. When they ship, each one will ask for the same Developer API key and will register webhooks under **Developer → Webhooks**. Until then, use `POST /v1/messages` and [webhooks](/developers/webhooks) from your own app.
+These apps add a GreenTick action or button inside the tool your team already works in.
+
+<Columns cols={2}>
+  <Card title="HubSpot" icon="address-book" href="/integrations/hubspot">
+    Send templates from contact workflows.
+  </Card>
+
+  <Card title="Zoho CRM" icon="id-card" href="/integrations/zoho-crm">
+    Send or schedule templates from a lead record.
+  </Card>
+
+  <Card title="Asana" icon="list-check" href="/integrations/asana">
+    Send templates from project automations.
+  </Card>
+
+  <Card title="Airtable" icon="table" href="/integrations/airtable">
+    Send templates to selected records or a whole view.
+  </Card>
+</Columns>
+
+For anything else, use `POST /v1/messages` and [webhooks](/developers/webhooks) from your own app.
 
 The MCP server is separate from these integrations. Connect it with the same API key. See [MCP](/mcp-server).

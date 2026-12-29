@@ -10,7 +10,7 @@ keywords:
   - "Watch New Messages"
 ---
 
-The GreenTick app on Make adds WhatsApp to any scenario. A scenario can send an approved template when a row, lead or order arrives, keep your GreenTick contacts in sync, or start when a new WhatsApp message comes in. You connect it with your GreenTick API key, and any Make plan works, including the free plan.
+The GreenTick app on Make adds WhatsApp to any scenario. A scenario can send an approved template when a row, lead or order arrives, keep your GreenTick contacts in sync, or start when a WhatsApp message is received, sent, delivered, read or fails, or a catalog order arrives. You connect it with your GreenTick API key, and any Make plan works, including the free plan.
 
 ## Before you start
 
@@ -43,11 +43,11 @@ The GreenTick app on Make adds WhatsApp to any scenario. A scenario can send an 
 
 | Trigger or action | What it does |
 | --- | --- |
-| **Watch New Messages** (trigger) | Starts a scenario when a new WhatsApp message arrives, with the sender's number and the message text |
+| **Watch New Messages** (trigger) | Starts a scenario when a WhatsApp message is received, sent, delivered, read or fails, or when a catalog order arrives. You choose the events |
 | **Send a Template Message** | Sends an approved template and fills its variables |
 | **Create Contact**, **Update Contact** | Adds a contact to GreenTick, or finds one by phone number and updates the fields you fill in |
-| **List Contacts** | Returns your contacts, optionally filtered by one label |
-| **Create, Update or Delete Label** | Manages the labels you use to segment contacts |
+| **List Contacts** | Returns your contacts to use in later modules. You can filter by one or more labels, or search by name or phone number. The default limit is 10 contacts |
+| **Create, Update or Delete Label** | Creates, renames or deletes a label, for example "Webinar lead" or "Paid". To tag a contact, choose **Add selected labels** in **Create Contact** or **Update Contact** |
 | **Create, Update or Delete Attribute** | Manages custom contact fields, such as city or order ID |
 
 The trigger uses GreenTick [webhooks](/developers/webhooks). The subscription it creates is listed under **Developer → Webhooks**.
@@ -55,7 +55,8 @@ The trigger uses GreenTick [webhooks](/developers/webhooks). The subscription it
 ## Good to know
 
 - The module lists only approved templates with named variables. Templates with numbered variables such as `{{1}}` don't appear.
-- Send numbers with the country code and digits only, for example `919876543210`. The function `{{replace(1.phone; "/\D/g"; emptystring)}}` strips spaces and symbols.
+- If a number is rejected, the usual cause is a missing country code. Send the full number, for example `919876543210`. When you send a template, GreenTick removes spaces, dashes and plus signs for you. **Update Contact** accepts digits only, so clean the number there with `{{replace(1.phone; "/\D/g"; emptystring)}}`.
+- GreenTick doesn't send a template with an empty variable. The error names the missing ones. Map every variable, then click **Run once** with a full record.
 - If the connection fails, the key was copied with a space or was regenerated. Copy it again from **Developer** and edit the connection in Make.
 - A scenario that messages someone first must use an approved template. Free-form text only works inside the 24-hour customer service window.
 - Meta charges per template message, and GreenTick adds 0% markup on Meta charges.

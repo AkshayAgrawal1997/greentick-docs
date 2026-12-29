@@ -22,17 +22,17 @@ The GreenTick app for Asana adds a **Send a WhatsApp template** action to your p
 ## Send a template from an automation
 
 <Steps>
-  <Step title="Open your project and add an automation">
-    In Asana, open the project, go to its automations and create a new one. Pick the trigger, for example **Automation is run manually** or a task added to a section.
+  <Step title="Add GreenTick to your project">
+    In Asana, open the project, choose **Customize**, then **Add app**, and pick **GreenTick**. Sign in to Asana and paste your `gt_live_…` API key.
+  </Step>
+  <Step title="Create an automation">
+    In the project's automations, create a new one and pick the trigger, for example **Automation is run manually** or a task added to a section.
   </Step>
   <Step title="Add the GreenTick action">
     Add an action, find **GreenTick** and choose **Send a WhatsApp template**.
   </Step>
-  <Step title="Connect your GreenTick account">
-    When Asana asks, connect GreenTick with your `gt_live_…` API key. You only do this once. Your workspace admin may need to approve the app first.
-  </Step>
   <Step title="Pick a template and fill the fields">
-    Choose **Send from WhatsApp number** and an approved template. In **Customer phone with country code**, use `{{field:Phone}}` to pull the number from the task's custom field, then fill each template variable.
+    Choose **Send from WhatsApp number** and an approved template. In **Customer phone with country code**, use `{{field:Phone}}` to pull the number from the task's custom field. Fill each template variable with text or a custom field, such as `{{field:Customer name}}`.
   </Step>
   <Step title="Test, then turn it on">
     Keep **Add a comment with the result** ticked and run the automation on a test task with your own number. The comment on the task shows whether the message was sent.
@@ -47,14 +47,24 @@ The GreenTick app for Asana adds a **Send a WhatsApp template** action to your p
 | **Send from WhatsApp number** | The GreenTick business number that sends the message |
 | **Customer phone with country code** | The customer's number. Type it, or use `{{field:Phone}}` to take it from a custom field |
 | **Approved template** | The approved template to send, loaded from your GreenTick account |
-| **Template variables** | One field per variable, such as `{{full_name}}`. Type a value or pull one from a custom field |
+| **Template variables** | One field per variable, such as `{{full_name}}`. Type a value, or pull one from the task: `{{field:Customer name}}` uses the custom field with that exact name. `{{name}}` is the task's name, not the customer's. You can also use `{{notes}}`, `{{due_date}}`, `{{assignee}}`, `{{project}}` and `{{url}}` |
 | **Add a comment with the result** | Posts a comment on the task saying whether the message was sent |
+
+## Other GreenTick actions in Asana
+
+- **Create or update a WhatsApp contact:** adds or changes a GreenTick contact from the task's fields.
+- **Export WhatsApp contacts:** attaches a CSV file to the task, or lists the first 50 in a comment.
+- **Create, rename or delete a GreenTick label or attribute:** manage them from an automation.
+
+## Turn WhatsApp messages into Asana tasks
+
+In GreenTick's Asana settings page, add an event rule. Pick the WhatsApp events and the project. GreenTick then creates a task for each event, or keeps one task per customer and adds later events as comments. Events include new, sent, delivered, read and failed messages, and catalog orders.
 
 ## Good to know
 
-- If GreenTick isn't in the actions list, check that the app is allowed in your workspace and connected with your API key.
-- Store numbers in the custom field with the country code and digits only, for example `919876543210`.
-- If a variable arrives blank, the custom field it pulls from is empty on that task.
+- If GreenTick isn't in the actions list, add the app to the project under **Customize** and connect it with your API key. The person who creates an automation must have connected GreenTick.
+- If a number is rejected, the usual cause is a missing country code, or a custom field name that doesn't match. Store the full number, for example `919876543210`, and map it with `{{field:Phone}}`, using your field's exact name. GreenTick removes spaces, dashes and plus signs for you.
+- GreenTick doesn't send a template with an empty variable. If the custom field is blank on that task or its name doesn't match, fill it, then test again.
 - If a task gets the message twice, it met the trigger twice, for example it was moved out of a section and back. Use a trigger that happens once, such as **Task is marked complete**.
 - Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
 

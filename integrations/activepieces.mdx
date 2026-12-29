@@ -6,11 +6,11 @@ keywords:
   - "piece"
   - "flow"
   - "no-code"
-  - "Send Template"
+  - "Send Template Message"
   - "Watch Events"
 ---
 
-The GreenTick piece for Activepieces adds WhatsApp to any flow. It sends approved templates, keeps your GreenTick contacts, labels and attributes in sync, and can start a flow when a new WhatsApp message arrives. You connect it with your GreenTick API key, and any Activepieces plan works, including the free plan.
+The GreenTick piece for Activepieces adds WhatsApp to any flow. It sends approved templates, keeps your GreenTick contacts, labels and attributes in sync, and can start a flow when a WhatsApp message is received, sent, delivered, read or fails, or a catalog order arrives. You connect it with your GreenTick API key, and any Activepieces plan works, including the free plan.
 
 ## Before you start
 
@@ -26,7 +26,7 @@ The GreenTick piece for Activepieces adds WhatsApp to any flow. It sends approve
     In Activepieces, create a new flow and pick the trigger that starts it, for example **Google Sheets** with the new row trigger.
   </Step>
   <Step title="Add the GreenTick piece">
-    Click the plus after the trigger, search for **GreenTick** and pick the **Send Template** action.
+    Click the plus after the trigger, search for **GreenTick** and pick the **Send Template Message** action.
   </Step>
   <Step title="Connect your GreenTick account">
     Create a new connection and paste your `gt_live_…` API key. Activepieces saves it, so you only do this once.
@@ -43,11 +43,11 @@ The GreenTick piece for Activepieces adds WhatsApp to any flow. It sends approve
 
 | Trigger or action | What it does |
 | --- | --- |
-| **Watch Events** (trigger) | Starts a flow when a new WhatsApp message arrives, with the sender's number and the message text |
-| **Send Template** | Sends an approved template and fills its variables |
+| **Watch Events** (trigger) | Starts a flow when a WhatsApp message is received, sent, delivered, read or fails, or when a catalog order arrives. **New Message Received** is selected by default |
+| **Send Template Message** | Sends an approved template and fills its variables |
 | **Create Contact**, **Update Contact** | Adds a contact to GreenTick, or finds one by phone number and updates the fields you fill in |
 | **List Contacts** | Returns your contacts, optionally filtered by one label |
-| **Create, Update or Delete Label** | Manages the labels you use to segment contacts |
+| **Create, Update or Delete Label** | Creates, renames or deletes a label, for example "Webinar lead" or "Paid". To tag a contact, choose the label in **Create Contact** or **Update Contact** |
 | **Create, Update or Delete Attribute** | Manages custom contact fields, such as city or order ID |
 
 The trigger uses GreenTick [webhooks](/developers/webhooks). The subscription it creates is listed under **Developer → Webhooks**.
@@ -55,10 +55,11 @@ The trigger uses GreenTick [webhooks](/developers/webhooks). The subscription it
 ## Good to know
 
 - The piece lists only approved templates with named variables. Templates with numbered variables such as `{{1}}` don't appear.
-- Send numbers with the country code and digits only, for example `919876543210`. A text formatter or code step before GreenTick can strip spaces and symbols.
+- If a number is rejected, the usual cause is a missing country code. Send the full number, for example `919876543210`. GreenTick removes spaces, dashes and plus signs for you.
+- GreenTick doesn't send a template with an empty variable. The error names the missing ones. Map every variable, then test the step again with a full record.
 - If the connection fails, the key was copied with a space or was regenerated. Copy it again from **Developer** and update the connection in Activepieces.
 - A flow that messages someone first must use an approved template. Free-form text only works inside the 24-hour customer service window.
-- Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
+- Activepieces bills in credits, and one credit runs a whole flow. Its free plan includes 1,000 credits a month. Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
 - If the same person gets a message twice, the trigger picked up the same record twice. Use a trigger for new rows only, or add a branch that skips records you've already messaged.
 
 <Warning>

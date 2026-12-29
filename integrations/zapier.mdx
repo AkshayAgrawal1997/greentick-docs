@@ -47,14 +47,16 @@ The GreenTick app on Zapier connects your WhatsApp Business number to the apps y
 | **Send a Message** | Sends an approved template and fills its variables, header and buttons |
 | **Create a Contact**, **Update a Contact** | Adds a contact to GreenTick or updates an existing one |
 | **List Contacts** | Returns contacts to use in later steps |
-| **Create, Update or Delete a Label** | Manages the labels you use to segment contacts |
+| **Create, Update or Delete a Label** | Creates, renames or deletes a label, for example "Webinar lead" or "Paid". To tag a contact, choose **Add selected labels** in **Create a Contact** or **Update a Contact** |
 | **Create, Update or Delete an Attribute** | Manages custom contact fields, such as city or order ID |
 
 The trigger uses GreenTick [webhooks](/developers/webhooks). The subscription it creates is listed under **Developer → Webhooks**.
 
 ## Good to know
 
-- Send numbers with the country code and digits only, for example `919876543210`. Zapier's Formatter step can clean a number before the GreenTick step.
+- If a number is rejected, the usual cause is a missing country code. Send the full number, for example `919876543210`. GreenTick removes spaces, dashes and plus signs for you.
+- GreenTick doesn't send a template with an empty variable. The error names the missing ones. Map every variable and test with a full record.
+- Only approved templates with named variables, such as `{{full_name}}`, appear. Templates with numbered variables such as `{{1}}` don't.
 - A Zap that messages someone first must use an approved template. Free-form text only works inside the 24-hour customer service window.
 - Each action that runs uses one Zapier task. Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
 - If the same person gets a message twice, the trigger fired twice (for example, when a form entry is edited). Add a **Filter** step or use a new-records-only trigger event.

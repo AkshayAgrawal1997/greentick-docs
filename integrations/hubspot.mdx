@@ -21,20 +21,20 @@ The GreenTick app for HubSpot adds a **Send a message** action to your workflows
 ## Send a template from a workflow
 
 <Steps>
+  <Step title="Install GreenTick and connect it">
+    Install the GreenTick app in your HubSpot account and approve access. On the GreenTick page that opens, paste your `gt_live_…` API key. You only do this once for your HubSpot account.
+  </Step>
   <Step title="Create a contact workflow and set the trigger">
     In HubSpot, go to **Automation → Workflows** and create a contact-based workflow. Under **Trigger enrollment for contacts**, choose when contacts join, for example **Manually triggered only** or a form submission.
   </Step>
   <Step title="Add the GreenTick action">
     Click the plus below the trigger, find **GreenTick** in the actions list and pick **Send a message**.
   </Step>
-  <Step title="Connect your GreenTick account">
-    When HubSpot asks, connect GreenTick with your `gt_live_…` API key. You only do this once for your HubSpot account.
-  </Step>
   <Step title="Pick a template and fill the fields">
-    Set **Target record** to the enrolled contact, choose the sending WhatsApp number and an approved template. Put the phone number (with country code) in **To**, then pick each template variable and give it a value.
+    Set **Target record** to the enrolled contact, then choose the sending WhatsApp number and an approved template. Leave **To** blank to use the contact's own number, or enter one with its country code. Pick each template variable, such as `full_name`, and give it a value.
   </Step>
   <Step title="Test, then turn it on">
-    Click **Save**, then **Test** to send the message to one contact, such as yourself. If it arrives, turn the workflow on.
+    Click **Save**, then **Test** to send the message to one contact, such as yourself. If it arrives, turn the workflow on. Every contact who enrolls from then on gets the message.
   </Step>
 </Steps>
 
@@ -44,16 +44,25 @@ The GreenTick app for HubSpot adds a **Send a message** action to your workflows
 | --- | --- |
 | **Target record** | The HubSpot record the message is for, usually the enrolled contact |
 | **WhatsApp number** | The GreenTick business number that sends the message |
-| **To** | The customer's phone number with the country code, for example `919876543210` |
+| **To** | The customer's phone number with the country code, for example `919876543210`. Leave it blank to use the contact's mobile phone, then phone, then WhatsApp number |
 | **Template** | The approved template to send, loaded from your GreenTick account |
 | **Variable** and **Value** | Pick a template variable, such as `full_name`, and give it a value. Choose **Yes** in **Add another variable?** to fill the next one |
-| **Header media URL** | A link to the image, video or document for templates with a media header |
+| **Header media URL** | A public link to the image, video or document for templates with a media header. If you leave it blank, GreenTick uses the sample file Meta approved |
+| **Button link** | The value for the link button. Fill it only when the template has a dynamic button link |
+| **Copy code** | The code for a copy-code button, up to 20 characters. Fill it only when the template has one |
+
+## Other GreenTick actions in HubSpot
+
+- **Create a contact, Update a contact, List contacts:** keep your GreenTick contact book in sync, with labels and attributes.
+- **Create, Update or Delete a label:** manage the labels in your GreenTick account.
+- **Create, Update or Delete an attribute:** manage custom fields such as city or plan.
+- **Watch events:** sends WhatsApp events, such as a new message or a failed message, to a HubSpot workflow that starts with "When a webhook is received". Your HubSpot plan must include webhook triggers.
 
 ## Good to know
 
 - If GreenTick isn't in the actions list, check that the app is installed in your HubSpot account and connected with your API key. The action shows in contact-based workflows.
-- HubSpot phone properties are often saved with spaces, dashes or a plus sign. Send the number with its country code and digits only.
-- If a variable arrives blank, the contact property you used is empty. Test with a contact whose record is complete.
+- If a number is rejected, the usual cause is a missing country code. Save the contact's phone number with it, for example `919876543210`. GreenTick removes spaces, dashes and plus signs for you.
+- GreenTick doesn't send a template with an empty variable. The action returns the status Failed and names the missing ones. Fill every variable, then test again with a contact whose record is complete.
 - If a contact gets the message twice, they enrolled twice. Check re-enrollment under the trigger's details.
 - Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
 

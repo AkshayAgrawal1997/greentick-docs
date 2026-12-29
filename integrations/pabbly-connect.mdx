@@ -47,14 +47,16 @@ The GreenTick app on Pabbly Connect links your WhatsApp Business number to the a
 | **Send Message** | Sends an approved template and fills its variables |
 | **Create Contact**, **Update Contact** | Adds a contact to GreenTick or updates an existing one |
 | **Find Contact**, **List Contacts** | Looks up a contact by name or phone number, or returns a list of contacts |
-| **Create, Update or Delete Label** | Manages the labels you use to segment contacts |
+| **Create, Update or Delete Label** | Creates, renames or deletes a label, for example "Webinar lead" or "Paid". To tag a contact, choose the label in **Create Contact** or **Update Contact** |
 | **Create, Update or Delete Attribute** | Manages custom contact fields, such as city or order ID |
 
 The trigger uses GreenTick [webhooks](/developers/webhooks). The subscription it creates is listed under **Developer → Webhooks**.
 
 ## Good to know
 
-- Send numbers with the country code and digits only, for example `919876543210`. Pabbly's **Text Formatter** can clean a number, and it doesn't use a task.
+- If a number is rejected, the usual cause is a missing country code. Send the full number, for example `919876543210`. GreenTick removes spaces, dashes and plus signs for you.
+- GreenTick doesn't send a template with an empty variable. The error names the missing ones. Map every variable and test with a full record.
+- **Send Message** doesn't have fields for dynamic button links or copy codes yet, so a template with them fails. Use a template without them. Templates with an image, video or document header use the sample file Meta approved.
 - A workflow that messages someone first must use an approved template. Free-form text only works inside the 24-hour customer service window.
 - Each action that runs uses one Pabbly task. Triggers and internal steps such as **Filter**, **Router** and **Text Formatter** are free. Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
 - If the same person gets a message twice, the trigger fired twice (for example, when a sheet row is edited). Use a new-rows-only trigger event or add a **Filter** step.

@@ -1,42 +1,45 @@
 ---
 title: "Zoho CRM"
-description: "Use the GreenTick Zoho CRM extension to send or schedule approved WhatsApp templates from Lead and Contact records and see replies under WhatsApp Events."
+description: "Use the GreenTick Zoho CRM extension to send or schedule approved WhatsApp templates from Lead and Contact records and log WhatsApp events there."
 keywords:
   - "Zoho CRM"
   - "Zoho"
   - "extension"
   - "lead"
+  - "contact"
   - "Send WhatsApp"
   - "WhatsApp Events"
 ---
 
-The GreenTick extension for Zoho CRM adds a **Send WhatsApp** button to your Lead and Contact records. Click it, pick an approved template and send it now or schedule it for later. On a lead, replies and read receipts are logged under **WhatsApp Events**. You connect it with your GreenTick API key.
+The GreenTick extension for Zoho CRM adds a **Send WhatsApp** button to your Lead and Contact records. Click it, pick an approved template and send it now or schedule it. The WhatsApp events you turn on, such as replies and read receipts, are logged on the matching Lead or Contact under **WhatsApp Events**. You connect it with your GreenTick API key.
 
 ## Before you start
 
 - A GreenTick account with an API key from **Developer**. See [Create a key](/developers/overview#create-a-key).
 - A WhatsApp Business number connected to GreenTick. See [Connect WhatsApp](/connect-whatsapp).
-- At least one approved [template](/messaging/templates).
-- A Zoho CRM administrator to install the extension and connect your GreenTick account. Once it's connected, other CRM users can send WhatsApp templates.
-- Leads or contacts saved with a phone number.
+- At least one approved [template](/messaging/templates) with named variables, such as `{{full_name}}`.
+- A user with Zoho's own **Administrator** profile to install the extension, connect GreenTick and turn on triggers. Copied or renamed admin profiles can't change these settings. Other CRM users can send templates.
+- Leads or contacts saved with a phone number that includes the country code.
 
-## Send a template from a lead or contact
+## Set up and send a template
+
+An administrator does steps 1 to 3 once. After that, anyone on your team can send templates.
 
 <Steps>
   <Step title="Install the GreenTick extension">
-    A Zoho CRM administrator finds **GreenTick** on Zoho Marketplace and installs it in your Zoho CRM account.
+    A user with the **Administrator** profile finds **GreenTick** on Zoho Marketplace and installs it in your Zoho CRM account.
   </Step>
-  <Step title="Connect your GreenTick account">
-    An administrator pastes your `gt_live_…` API key and chooses the default WhatsApp number. You only do this once.
+  <Step title="Connect GreenTick in the GreenTick tab">
+    Open the **GreenTick** tab in Zoho CRM, paste your `gt_live_…` API key and click **Save and test**. Then choose the default WhatsApp number.
+  </Step>
+  <Step title="Turn on triggers">
+    In the same tab, tick the WhatsApp events you want logged and click **Turn on triggers**. Only **New message received** is ticked by default. Until triggers are on, **WhatsApp Events** stays empty. You can also choose to create a Lead when an unknown number messages you.
   </Step>
   <Step title="Open a Lead or Contact and click Send WhatsApp">
-    The **Send WhatsApp** button sits at the top of the record, next to **Send Email** and **Edit**. The **To** field fills with the record's phone number.
-  </Step>
-  <Step title="Pick a number and a template">
-    Choose the **From WhatsApp number** and an approved template. A preview shows the message, and each template variable, such as `full_name`, gets its own field.
+    Choose the WhatsApp number and an approved template. **To** fills from the record's **Mobile** field, or **Phone** if Mobile is empty, and a preview shows the message.
   </Step>
   <Step title="Send it now or later">
-    Click **Send template**, or open **Schedule for later** to pick a time. A confirmation shows the number it went to.
+    Check the variables, then click **Send template**, or open **Schedule for later** to send it from 5 minutes to 30 days ahead. The message appears under **WhatsApp Events** only if **Message sent** is turned on.
   </Step>
 </Steps>
 
@@ -44,24 +47,39 @@ The GreenTick extension for Zoho CRM adds a **Send WhatsApp** button to your Lea
 
 | Field | What it does |
 | --- | --- |
-| **To** | The customer's phone number with the country code, filled from the record |
+| **To** | The customer's phone number with the country code, filled from **Mobile** first, then **Phone** |
 | **From WhatsApp number** | The GreenTick business number that sends the message |
 | **Template** | The approved template to send. Its category and language show below it |
-| Message preview | Shows the message as the customer will read it |
-| Template variables | One field per variable, such as `full_name`. Check or edit the value before you send |
-| **Schedule for later** | Pick a date and time instead of sending right away |
+| Template variables | One field per named variable. Name, email, company and city fill in from the record. The window won't send until every variable is filled |
+| Header media URL, button link value, copy code | Appear only when the template needs them |
+| **Schedule for later** | Send at a set time, from 5 minutes to 30 days ahead |
 
-## See replies under WhatsApp Events
+## WhatsApp events in Zoho CRM
 
-The **WhatsApp Events** related list on the lead logs events such as **New message** and **Message read**, with the customer's number. Anyone who opens the lead can see that the customer replied. The full chat is in GreenTick's **Live Chat**.
+When triggers are on, GreenTick logs the events you ticked under **WhatsApp Events**. An event links to the matching Contact first, otherwise the Lead. Media shows as a link, and the full chat stays in GreenTick's **Live Chat**.
 
-## Good to know
+| Event | When it's logged |
+| --- | --- |
+| New message received | A customer messages your number (on by default) |
+| Message sent | A message is sent from your number |
+| Message delivered | A message reaches the customer's phone |
+| Message read | The customer opens your message |
+| Message failed | A message can't be delivered |
+| Catalog order | A customer sends an order from your catalog |
 
-- If the **Send WhatsApp** button is missing, check that an administrator installed the extension and connected it with your API key, then reload the record. The button shows on Leads and Contacts, not on Deals.
-- Workflow rules can use the GreenTick actions on other record types, such as Deals. A Deal usually has no phone number of its own, so the rule needs a phone field to use.
-- Make sure **To** has the country code and digits only, for example `919876543210`.
-- Fill every variable field and check the preview before you click **Send template**.
-- Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
+Each logged event can start a Zoho CRM workflow, for example to create a follow-up task when a customer replies. With the optional setting on, a message from an unknown number creates a new Lead.
+
+## Troubleshooting
+
+| What you see | How to fix it |
+| --- | --- |
+| Your template isn't in the list | It isn't approved yet, Meta rejected it, or it uses numbered variables such as `{{1}}`. Only approved templates with named variables appear |
+| The window says "GreenTick is not ready" | GreenTick isn't connected. An administrator opens the **GreenTick** tab, pastes the API key, clicks **Save and test** and picks a default number |
+| The number is invalid | Spaces, dashes and plus signs are removed for you, so the usual cause is a missing country code |
+| **WhatsApp Events** stays empty | Triggers aren't on. An administrator ticks the events in the **GreenTick** tab and clicks **Turn on triggers** |
+| Sent messages don't show under **WhatsApp Events** | Tick **Message sent** and click **Turn on triggers** again |
+
+Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
 
 <Warning>
   A phone number in your CRM is not consent. Only message people who opted in to WhatsApp messages from you. See Meta's guidance on [getting opt-in](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in).

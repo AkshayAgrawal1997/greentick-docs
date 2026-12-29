@@ -33,7 +33,7 @@ An administrator does steps 1 to 3 once. After that, anyone on your team can sen
     Open the **GreenTick** tab in Zoho CRM, paste your `gt_live_…` API key and click **Save and test**. Then choose the default WhatsApp number.
   </Step>
   <Step title="Turn on triggers">
-    In the same tab, tick the WhatsApp events you want logged and click **Turn on triggers**. Only **New message received** is ticked by default. Until triggers are on, **WhatsApp Events** stays empty. You can also choose to create a Lead when an unknown number messages you.
+    In the same tab, tick the WhatsApp events you want logged and click **Turn on triggers**. Only **New message received** is ticked by default. Until triggers are on, **WhatsApp Events** stays empty. You can also choose to create a Lead when an unknown number messages you. To change the events later, tick the ones you want and click **Update triggers**.
   </Step>
   <Step title="Open a Lead or Contact and click Send WhatsApp">
     Choose the WhatsApp number and an approved template. **To** fills from the record's **Mobile** field, or **Phone** if Mobile is empty, and a preview shows the message.
@@ -48,9 +48,9 @@ An administrator does steps 1 to 3 once. After that, anyone on your team can sen
 | Field | What it does |
 | --- | --- |
 | **To** | The customer's phone number with the country code, filled from **Mobile** first, then **Phone** |
-| **From WhatsApp number** | The GreenTick business number that sends the message |
+| **From WhatsApp number** | The business number in GreenTick that sends the message. Your default number is already selected, and you can pick another |
 | **Template** | The approved template to send. Its category and language show below it |
-| Template variables | One field per named variable. Name, email, company and city fill in from the record. The window won't send until every variable is filled |
+| Template variables | One field for each named variable. Variables with names such as `full_name`, `first_name`, `email`, `company` or `city` fill in from the record when it has a value. Fill in the rest yourself. The window won't send until every variable is filled |
 | Header media URL, button link value, copy code | Appear only when the template needs them |
 | **Schedule for later** | Send at a set time, from 5 minutes to 30 days ahead |
 
@@ -69,6 +69,49 @@ When triggers are on, GreenTick logs the events you ticked under **WhatsApp Even
 
 Each logged event can start a Zoho CRM workflow, for example to create a follow-up task when a customer replies. With the optional setting on, a message from an unknown number creates a new Lead.
 
+## Automate WhatsApp with Zoho CRM workflow rules
+
+Add a GreenTick action to a Zoho CRM workflow rule, and it runs each time the rule's conditions are met. For example, welcome every new Lead on WhatsApp without opening the record.
+
+| Action | What it does |
+| --- | --- |
+| `SendWhatsAppTemplate` | Sends an approved template. Fill the phone number and variables from CRM fields |
+| `CreateWhatsAppContact` | Adds a new GreenTick contact with a name, notes, label, attribute and broadcast setting. If the number already exists, use `UpdateWhatsAppContact` |
+| `UpdateWhatsAppContact` | Finds a GreenTick contact by phone number and changes only the fields you fill in. A new label or attribute replaces the current ones |
+| `ManageLabel` | Creates, renames or deletes a label in your GreenTick account |
+| `ManageAttribute` | Creates, renames or deletes an attribute in your GreenTick account |
+
+### Send a WhatsApp template from a workflow rule
+
+<Steps>
+  <Step title="Create a rule">
+    In Zoho CRM, go to **Setup > Automation > Workflow Rules** and click **Create Rule**.
+  </Step>
+  <Step title="Choose the module and when it runs">
+    Choose the module, such as **Leads**, and when the rule runs, such as when a record is created.
+  </Step>
+  <Step title="Add a condition">
+    Add a condition so that only opted-in people get the message.
+  </Step>
+  <Step title="Add the action">
+    Under **Instant Actions**, choose **SendWhatsAppTemplate**.
+  </Step>
+  <Step title="Fill in the action">
+    Check **Send to**, then choose the WhatsApp number and template. Use **Insert CRM field** to fill each variable from the record.
+  </Step>
+  <Step title="Save and test">
+    Click **Save action**, then save the rule. Test it with your own number first.
+  </Step>
+</Steps>
+
+<Note>
+  You can use up to 3 GreenTick actions in one rule. If the phone number or a template variable is empty on the record, the message is not sent.
+</Note>
+
+### Start a workflow from a WhatsApp event
+
+Turn on the event in the **GreenTick** tab. Then create a workflow rule on the **WhatsApp Events** module that runs when a record is created, with a condition such as **Event is message.received**. Available events: `message.received`, `message.sent`, `message.delivered`, `message.read`, `message.failed` and `order.received`.
+
 ## Troubleshooting
 
 | What you see | How to fix it |
@@ -77,7 +120,9 @@ Each logged event can start a Zoho CRM workflow, for example to create a follow-
 | The window says "GreenTick is not ready" | GreenTick isn't connected. An administrator opens the **GreenTick** tab, pastes the API key, clicks **Save and test** and picks a default number |
 | The number is invalid | Spaces, dashes and plus signs are removed for you, so the usual cause is a missing country code |
 | **WhatsApp Events** stays empty | Triggers aren't on. An administrator ticks the events in the **GreenTick** tab and clicks **Turn on triggers** |
-| Sent messages don't show under **WhatsApp Events** | Tick **Message sent** and click **Turn on triggers** again |
+| Sent messages don't show under **WhatsApp Events** | Only **New message received** is ticked by default. Tick **Message sent** in the **GreenTick** tab and click **Update triggers**. If triggers are off, click **Turn on triggers** |
+| A reply isn't linked to the Lead or Contact | Save the number with its country code and no spaces or dashes, for example +919876543210. This applies to new events. If a Contact and a Lead share the number, the event is linked to the Contact |
+| A workflow rule didn't send the template | Check that the record met the rule's conditions, that it has a phone number with the country code, and that every CRM field used for a variable has a value. Also check that the template is still approved |
 
 Meta charges per template message, and GreenTick adds 0% markup on Meta charges.
 

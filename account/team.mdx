@@ -1,27 +1,33 @@
 ---
 title: "Team"
 description: "Invite teammates to a WhatsApp number and choose what they can manage."
-keywords: ["team", "invite", "seats", "permissions"]
+keywords: ["team", "invite", "accept", "permissions"]
 ---
 
-**Manage Team** shares one WhatsApp number with other people. Only the number owner can invite teammates. Standard includes 5 seats. Premium includes 15. Seats are the people invited to the number, not dashboard logins on other numbers.
+**Manage Team** shares one WhatsApp Business account, including every phone number on it, with other people. Every plan includes unlimited team members. The owner, and any teammate with full access, can invite people.
 
 ## Manage your team
 
 <Steps>
-  <Step title="Open Team Settings">
-    In your GreenTick dashboard, go to **Settings → Team Management**. This shows all current agents and their roles.
+  <Step title="Open Manage Team">
+    In your GreenTick dashboard, open **Manage Team**. This shows everyone on the account, their role, and pending invitations.
   </Step>
-  <Step title="Invite a new agent">
-    Click **Invite Agent**. Enter their name and email address. They will receive an invite email to join your GreenTick workspace. Seats used are shown at the top of this page.
+  <Step title="Invite a teammate">
+    Click **Invite member** and enter the email address they use to log in to GreenTick. GreenTick also emails them about the invitation.
   </Step>
-  <Step title="Assign roles and permissions">
-    Each agent gets a role: **Admin** (full access including settings) or **Agent** (inbox and contacts only). Admins can manage billing and team members; agents cannot.
+  <Step title="They accept or decline">
+    When they log in with that email, the invitation appears at the top of their dashboard with **Accept** and **Decline**. They must verify their email address first. An invitation expires after 7 days.
+  </Step>
+  <Step title="Choose their access">
+    New invitations start with full access. You can change this when you invite someone, or later with **Edit access**.
 
-    | Role | Inbox | Broadcasts | Settings | Billing |
-    | --- | --- | --- | --- | --- |
-    | Admin | Yes | Yes | Yes | Yes |
-    | Agent | Yes | Limited | No | No |
+    | Access | Live chat and contacts | Templates, broadcasts, catalogs | Automations, AI bot, developer app | Manage team | Billing |
+    | --- | --- | --- | --- | --- | --- |
+    | Admin with every permission (full access) | Yes | Yes | Yes | Yes | No |
+    | Admin with some permissions | Yes | Yes | Only what you select | No | No |
+    | Member | Yes | View only | View only, no developer app | No | No |
+
+    Billing, and disconnecting or deleting the WhatsApp account, always stay with the owner.
   </Step>
   <Step title="Create teams (groups)">
     Click **\+ New Team** to group agents, for example "Sales", "Support", "Billing". Conversations can then be assigned to a team rather than an individual. Useful when agents are interchangeable within a department.
@@ -34,7 +40,7 @@ keywords: ["team", "invite", "seats", "permissions"]
 A teammate only sees the numbers they were invited to. Revoking a membership removes their access to that number. It does not delete contacts, templates, or chat history.
 
 <Warning>
-  **Manage developer app** lets that person create and revoke API keys for the WhatsApp Business account. Grant it only to people who should hold those keys.
+  **Manage developer app** lets that person create and revoke API keys for the WhatsApp Business account. New invitations include it by default. Turn it off for people who should not hold those keys.
 </Warning>
 
 <Tip>

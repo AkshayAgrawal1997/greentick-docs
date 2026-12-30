@@ -100,7 +100,43 @@ Booking `status` is `held`, `confirmed`, `cancelled`, `expired`, `completed`, or
 
 ## Send the booking form
 
-[Send the booking form](/api/bookings/send-the-booking-form) opens the form for one service in the customer's chat. The customer picks a time, pays when the service takes online payment, and gets the confirmation. The form is a session message, so the customer must have messaged in the last 24 hours.
+[Send the booking form](/api/bookings/send-the-booking-form) opens the form for one service in the customer's chat. It takes the customer's number as `contactWaId` and a `serviceId`.
+
+### Get the service id
+
+`serviceId` is the `id` of a service from [List booking services](/api/bookings/list-booking-services). The availability and booking routes take the same id.
+
+```bash
+curl https://api.greentick.ai/v1/booking-services \
+  -H "Authorization: Bearer gt_live_..."
+```
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "6ae4cc4bc1f285c96e309d78",
+      "name": "Haircut",
+      "priceMinor": 60000,
+      "currency": "INR",
+      "paymentMode": "venue",
+      "isActive": true
+    }
+  ]
+}
+```
+
+Pass that `id` as `serviceId`. Only a service with `isActive` `true` can be sent or booked.
+
+```bash
+curl -X POST https://api.greentick.ai/v1/booking-forms/send \
+  -H "Authorization: Bearer gt_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "contactWaId": "919876543210", "serviceId": "6ae4cc4bc1f285c96e309d78" }'
+```
+
+The customer picks a time, pays when the service takes online payment, and gets the confirmation. The form is a session message, so the customer must have messaged in the last 24 hours.
 
 The booking form is a WhatsApp Flow that **Bookings setup** creates. [List flows](/api/flows/list-flows) returns it with `systemKind: "bookings"`. On that Flow:
 

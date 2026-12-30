@@ -9997,7 +9997,7 @@
           "Bookings"
         ],
         "summary": "List booking services",
-        "description": "Each service includes ownQuestions and its questions.",
+        "description": "Returns every service on the phone number. The id of each service is the serviceId that the availability, booking, and booking form routes take. Each service also includes ownQuestions and its questions.",
         "operationId": "listBookingServices",
         "security": [
           {
@@ -11146,7 +11146,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Service id."
+            "description": "The id of a service from GET /booking-services."
           },
           {
             "name": "date",
@@ -11192,7 +11192,7 @@
           "Bookings"
         ],
         "summary": "Send the booking form",
-        "description": "Opens the booking form for one service in the customer's chat. Works within 24 hours of the customer's last message. This is the only way to send the booking form: sending it as a Flow returns FLOW_MANAGED_BY_BOOKINGS.",
+        "description": "Opens the booking form for one service in the customer's chat. serviceId is the id of a service from GET /booking-services. Works within 24 hours of the customer's last message. This is the only way to send the booking form: sending it as a Flow returns FLOW_MANAGED_BY_BOOKINGS.",
         "operationId": "sendBookingForm",
         "security": [
           {
@@ -11264,7 +11264,9 @@
                     "example": "919876543210"
                   },
                   "serviceId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The id of a service from GET /booking-services.",
+                    "example": "6ae4cc4bc1f285c96e309d78"
                   },
                   "phoneNumberRef": {
                     "type": "string",
@@ -11618,7 +11620,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Service id."
+            "description": "Only bookings of this service. The id comes from GET /booking-services."
           },
           {
             "name": "contactWaId",
@@ -11741,11 +11743,13 @@
                 ],
                 "properties": {
                   "serviceId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The id of a service from GET /booking-services.",
+                    "example": "6ae4cc4bc1f285c96e309d78"
                   },
                   "profileId": {
                     "type": "string",
-                    "description": "Required when the service has more than one profile."
+                    "description": "The id of a profile from GET /booking-profiles. Required when the service has more than one profile."
                   },
                   "startAt": {
                     "type": "string",

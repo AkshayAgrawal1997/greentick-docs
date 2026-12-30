@@ -1,0 +1,120 @@
+---
+title: "Bookings"
+description: "Read free slots, book, move, and cancel appointments, send the booking form, and refund a booking payment from an assistant."
+keywords: ["bookings", "appointments", "create_booking", "send_booking_form", "MCP"]
+---
+
+Bookings let customers book a service, pay, move, and cancel inside WhatsApp. Bookings belong to one phone number. They are included on Standard and Premium. On Starter, every booking tool returns `FEATURE_NOT_INCLUDED`.
+
+The assistant reads freely. It does not create, move, or cancel a booking, refund a payment, mark a booking paid, or send the booking form until you ask.
+
+## What is set in the dashboard
+
+You turn Bookings on in **Bookings setup**. The business hours for the whole account, holidays, reminders, the confirmation and reminder messages, the main booking form, and the Razorpay or PayU connection are set there. The assistant does not change them.
+
+| Result | What to do |
+| --- | --- |
+| `BOOKINGS_OFF` | Turn Bookings on in **Bookings setup**. |
+| `FORM_NOT_READY` | Save the booking form in **Bookings setup**. |
+| `PAYMENT_NOT_READY` | Connect Razorpay or PayU in **Bookings setup**, or use `paymentMode` `venue` or `free`. |
+
+## Services and profiles
+
+A service is what a customer books, such as a haircut or a consultation. A profile is who or what gets booked: a doctor, a court, a chair, or a branch.
+
+| Tool | What it does |
+| --- | --- |
+| `list_booking_services` | Lists services. Each row includes `id`, price, `paymentMode`, `profileIds`, `ownQuestions`, and `questions`. |
+| `create_booking_service` | Adds a service. Only `name` is required. |
+| `update_booking_service` | Changes a service. Fields you leave out keep their value. |
+| `delete_booking_service` | Deletes a service. Only after you ask. |
+| `list_booking_profiles` | Lists profiles with `slotMinutes` and `weekly` opening hours. |
+| `create_booking_profile` | Adds a profile. Only `name` is required. |
+| `update_booking_profile` | Changes a profile. `weekly` is replaced as a whole. |
+| `delete_booking_profile` | Deletes a profile. Only after you ask. |
+
+Service fields:
+
+| Field | Meaning |
+| --- | --- |
+| `priceMinor`, `advanceMinor` | Amounts in the smallest unit. `60000` is ₹600. |
+| `paymentMode` | `free`, `venue` for pay at the venue, `full` for the whole price online, or `advance` for `advanceMinor` online and the rest at the venue. `full` and `advance` work in INR only. |
+| `slotType`, `capacity` | `single` takes one customer per slot. `multiple` takes up to `capacity`, from 2 to 500. |
+| `durationMinutes` | In 5-minute steps from 5 to 480. Leave it out to use the profile's slot length. |
+| `profileIds` | Profiles that offer the service. An empty list means all of them. |
+| `ownQuestions`, `questions` | The service's own form questions. See below. |
+| `isActive` | `false` stops new bookings and keeps the existing ones. |
+
+A service or profile with upcoming bookings returns `HAS_UPCOMING_BOOKINGS` on delete. Move or cancel those bookings first, or set `isActive` to `false`. `slotType` cannot change while the service has upcoming bookings.
+
+Profile `weekly` hours use `day` 0 for Sunday through 6 for Saturday. A day can have several `ranges`, such as `10:00` to `13:00` and `15:00` to `19:00`. Times are in 5-minute steps in the business time zone. A day you leave out is closed.
+
+### Questions for one service
+
+The main booking form asks the same questions for every service. A service can ask its own questions in place of those.
+
+Set `ownQuestions` to `true` and pass `questions`. Each question has a `label` of up to 20 characters, a `type`, and `required`. `type` is `text`, `long` for a multi-line answer, `number`, `email`, or `choice`. A `choice` question needs 2 to 20 `options`. A service takes up to 5 questions.
+
+`update_booking_service` replaces the whole `questions` list. Send every question that should stay, each with the `id` from `list_booking_services`. Setting `ownQuestions` back to `false` asks the main form's questions again and keeps the service's questions for later.
+
+The customer's replies are in `answers` on each booking.
+
+## Free slots and bookings
+
+| Tool | What it does |
+| --- | --- |
+| `get_booking_availability` | Reads the free slots of one service on one `date`. Optional `profileId`. |
+| `list_bookings` | Lists bookings, earliest first. Filter with `from`, `to`, `status`, `profileId`, `serviceId`, or `contactWaId`. `limit` is at most 500. Pass `nextCursor` as `cursor` for the next page. |
+| `get_booking` | Reads one booking and its payments. |
+| `create_booking` | Books a slot for a customer. Only after you ask. |
+| `reschedule_booking` | Moves an upcoming confirmed booking. Only after you ask. |
+| `cancel_booking` | Cancels an upcoming booking. Only after you ask. It cannot be undone. |
+| `set_booking_attendance` | Marks a booking `completed` or `no_show` once it has started. |
+| `mark_booking_paid` | Records a payment made at the venue. |
+
+`date` is a day in the business time zone, such as `2026-01-05`. The result returns that zone as `timeZone`. Each slot has `startAt`, a `label` in the business time zone, and `seatsLeft`. The assistant passes a slot's `startAt` unchanged to `create_booking` or `reschedule_booking`, and it does not offer a time the tool did not return. An empty list means the day is closed, a holiday, in the past, or outside the booking window.
+
+`create_booking` takes `serviceId`, `startAt`, and `contactWaId`, the customer's number with country code, digits only. `profileId` is required when the service has more than one profile. Optional `customerName` and `notes`.
+
+When the service takes online payment, the slot is held for 5 minutes and the customer gets a payment request on WhatsApp. The result `status` is `held`, and it becomes `confirmed` once the customer pays. An unpaid hold becomes `expired`. `collectPayment: false` confirms the booking at once without the payment request.
+
+`create_booking`, `reschedule_booking`, and `cancel_booking` send the customer a WhatsApp message. Pass `notifyCustomer: false` to skip it.
+
+Booking `status` is `held`, `confirmed`, `cancelled`, `expired`, `completed`, or `no_show`.
+
+| Result | Meaning |
+| --- | --- |
+| `SLOT_TAKEN` | Someone else took that time. The assistant reads the free slots again. |
+| `SLOT_NOT_OFFERED` | That time is not a free slot. The assistant passes a `startAt` from `get_booking_availability`. |
+| `PROFILE_REQUIRED` | The service has more than one profile. Pass `profileId`. |
+| `NOT_RESCHEDULABLE` | Only an upcoming confirmed booking can be moved. |
+| `NOT_CANCELLABLE` | Only an upcoming booking can be cancelled. |
+| `NOT_STARTED` | Attendance can be set once the booking has started. |
+| `NOTHING_DUE` | The booking has no payment due at the venue. |
+
+## The booking form
+
+`send_booking_form` sends the booking form for one service to one customer. The customer picks a time in the form, pays when the service takes online payment, and gets the confirmation. It takes `contactWaId` and a `serviceId` from `list_booking_services`.
+
+The form goes out as a session message, so the customer must have messaged in the last 24 hours.
+
+The booking form is a WhatsApp Flow that **Bookings setup** creates. `list_flows` returns it with `systemKind` `bookings`. It is sent only with `send_booking_form`. `send_flow`, `update_flow`, and `publish_flow` return `FLOW_MANAGED_BY_BOOKINGS` for it. The details are on [Flows](/mcp-server/flows).
+
+An automation can send the form too, with a `send_booking_form` step. See [Automations](/mcp-server/automations).
+
+## Payments and refunds
+
+| Tool | What it does |
+| --- | --- |
+| `list_booking_payments` | Lists online payments, newest first, with totals. Filter with `status` or `bookingId`. |
+| `refund_booking_payment` | Sends a paid online payment back in full to the original payment method. Only after you ask. |
+
+Payment `status` is `pending`, `paid`, `expired`, `refund_pending`, `refunded`, or `refund_failed`.
+
+`refund_booking_payment` takes a payment `id` from `get_booking` or `list_booking_payments`, not a booking id. It cannot be undone, and it does not cancel the booking. The assistant tells you the amount before it calls the tool, and it does not call it twice for one payment. A payment made at the venue returns `VENUE_PAYMENT`.
+
+`cancel_booking` with `refund: true` cancels the booking and refunds its online payment in one call. `refund` defaults to `false`. When the result has `refundError`, the booking was cancelled and the refund was refused.
+
+## Phone numbers
+
+Bookings are kept per phone number. When the account has more than one number, the assistant asks which one to use and saves it with `set_default_phone`, or passes `phoneNumberRef` on the call. With one number, it omits the field.

@@ -30,9 +30,11 @@ An automation runs on every WhatsApp number on the account. Do not attach a phon
 
 `get_workflow_catalog` returns `messageTypes` and `actionTypes`. Those are the same choices as the builder.
 
-Message nodes: `send_text`, `send_media`, `send_audio`, `ask_question`, `send_template`, `send_flow`, `send_catalog`, `send_interactive_list`, `send_interactive_buttons`, `send_cta_url`, `send_interactive_carousel`.
+Message nodes: `send_text`, `send_media`, `send_audio`, `ask_question`, `send_template`, `send_flow`, `send_booking_form`, `send_catalog`, `send_interactive_list`, `send_interactive_buttons`, `send_cta_url`, `send_interactive_carousel`.
 
 Action nodes: `add_label`, `remove_label`, `update_attribute`, `assign_team`, `assign_user`, `assign_bot`, `opt_out_broadcast`, `wait`. `trigger_workflow` runs in the engine and is hidden in the builder.
+
+`send_booking_form` sends your booking form. Pass a `serviceId` from `list_booking_services` to open that service's form. Leave it out and the customer gets your list of services and picks one. Bookings then holds the slot, takes the payment, and confirms. The next step runs as soon as the form is sent, without waiting for the booking. The run fails when Bookings is switched off or the booking form is not saved. The booking tools are on [Bookings](/mcp-server/bookings).
 
 `add_label` and `remove_label` take a label id from `list_labels` or the label's name. A missing label fails the run. A WhatsApp send that cannot be delivered, including a number that is not on WhatsApp, fails the run instead of showing completed. An unknown step type is rejected instead of being skipped.
 

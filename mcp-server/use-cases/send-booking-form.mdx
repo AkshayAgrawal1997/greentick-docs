@@ -1,0 +1,38 @@
+---
+title: "Send the booking form with MCP"
+sidebarTitle: "Send the booking form"
+description: "Send your WhatsApp booking form to a customer from an assistant, or add it as a step in an automation. Starter plans do not include Bookings."
+keywords: ["booking form MCP", "send_booking_form", "WhatsApp appointment form"]
+---
+
+The booking form lets a customer pick a time, pay, and get a confirmation without leaving the chat. **Bookings setup** creates the form. The assistant sends it only after you ask. Bookings are included on Standard and Premium.
+
+## Ask this
+
+```text
+Send the booking form for a Consultation to +919876543210.
+```
+
+For an automation:
+
+```text
+Create a draft workflow that sends the booking form when a customer sends "book". Let the customer pick the service. Validate it and stop. Do not publish it.
+```
+
+## What the assistant calls
+
+<Steps>
+  <Step title="Find the service">
+    `list_booking_services` returns each service with its `id`.
+  </Step>
+  <Step title="Send the form">
+    `send_booking_form` takes `contactWaId` and `serviceId`. The customer must have messaged in the last 24 hours. Bookings then holds the slot, takes the payment, and confirms.
+  </Step>
+  <Step title="Read the booking">
+    `list_bookings` with `contactWaId` shows the booking once the customer submits the form. Their replies to the form questions are in `answers`.
+  </Step>
+</Steps>
+
+In a workflow, the step type is `send_booking_form`. With a `serviceId`, that service's form opens. Without one, the customer picks a service first. The next step runs as soon as the form is sent, without waiting for the booking.
+
+`send_flow` does not send the booking form. It returns `FLOW_MANAGED_BY_BOOKINGS`. `BOOKINGS_OFF` and `FORM_NOT_READY` are fixed in **Bookings setup**. Tool fields are on [Bookings](/mcp-server/bookings).

@@ -1,0 +1,159 @@
+---
+title: "Bookings"
+description: "Read free slots, create and change bookings, send the booking form, and refund booking payments with the GreenTick API."
+keywords: ["bookings API", "appointments", "booking-availability", "booking.confirmed"]
+---
+
+Bookings let customers book a service, pay, move, and cancel inside WhatsApp. The API reads and changes the same services, profiles, bookings, and payments that the **Bookings** dashboard shows.
+
+Bookings are included on Standard and Premium. On Starter, every booking route returns `403` with code `FEATURE_NOT_INCLUDED`.
+
+## Before you call a booking route
+
+Turn Bookings on in **Bookings setup** on the dashboard. Business hours for the whole account, holidays, reminders, the confirmation and reminder messages, the main booking form, and the Razorpay or PayU connection are set there. The API does not change them.
+
+Bookings are kept per phone number. When the account has more than one number, send `phoneNumberRef` on every booking call: in the query on `GET` and `DELETE`, in the body on `POST` and `PUT`. Without it, the call returns `400` with code `PHONE_NUMBER_REQUIRED`. `phoneNumberRef` comes from [List phone numbers](/api/phone-numbers/list-phone-numbers).
+
+Amounts are in the smallest unit of the currency. `priceMinor: 60000` is ₹600.
+
+## Services and profiles
+
+A service is what a customer books, such as a haircut or a consultation. A profile is who or what gets booked: a doctor, a court, a chair, or a branch. A service with an empty `profileIds` is offered by every profile.
+
+| Job | Reference |
+| --- | --- |
+| Read what can be booked | [List booking services](/api/bookings/list-booking-services), [List booking profiles](/api/bookings/list-booking-profiles) |
+| Add or change a service | [Create a booking service](/api/bookings/create-a-booking-service), [Update a booking service](/api/bookings/update-a-booking-service) |
+| Add or change a profile | [Create a booking profile](/api/bookings/create-a-booking-profile), [Update a booking profile](/api/bookings/update-a-booking-profile) |
+
+An update keeps the fields you leave out. Two lists are replaced as a whole: `weekly` on a profile and `questions` on a service.
+
+A service or profile with upcoming bookings returns `409` with code `HAS_UPCOMING_BOOKINGS` on delete. Move or cancel those bookings first, or set `isActive` to `false` to stop new bookings.
+
+### Questions for one service
+
+The main booking form asks the same questions for every service. A service can ask its own questions in place of those.
+
+```json
+{
+  "name": "Pet grooming",
+  "priceMinor": 80000,
+  "paymentMode": "venue",
+  "ownQuestions": true,
+  "questions": [
+    { "label": "Pet's name", "type": "text", "required": true },
+    { "label": "Size", "type": "choice", "options": ["Small", "Medium", "Large"] }
+  ]
+}
+```
+
+| Field | Rule |
+| --- | --- |
+| `ownQuestions` | `true` asks this service's questions. `false`, the default, asks the main form's questions. |
+| `questions` | Up to 5. They are kept while `ownQuestions` is `false`. |
+| `label` | Required. Up to 20 characters. |
+| `type` | `text`, `long` for a multi-line answer, `number`, `email`, or `choice`. Defaults to `text`. |
+| `options` | 2 to 20 different choices of up to 30 characters each, for a `choice` question. |
+| `id` | Returned on each question. Send it back to keep that question on an update. |
+
+The customer's replies are in `answers` on the booking, as `{ label, value }`.
+
+## Book a slot
+
+<Steps>
+  <Step title="Read the free slots">
+    Call [Get free slots for a day](/api/bookings/get-free-slots-for-a-day) with `serviceId` and `date`. `date` is a day in the business time zone, which the response returns as `timeZone`. Each profile lists its slots with `startAt`, a `label` in that time zone, and `seatsLeft`.
+  </Step>
+  <Step title="Create the booking">
+    Call [Create a booking](/api/bookings/create-a-booking) with `serviceId`, a slot's `startAt`, and the customer's number as `contactWaId`. Send `profileId` when the service has more than one profile.
+  </Step>
+  <Step title="Wait for the payment, when there is one">
+    When the service takes online payment, the booking is `held` for 5 minutes and the customer gets a payment request on WhatsApp. It becomes `confirmed` once paid, and `expired` when the hold runs out. `collectPayment: false` confirms it at once.
+  </Step>
+</Steps>
+
+```bash
+curl -X POST https://api.greentick.ai/v1/bookings \
+  -H "Authorization: Bearer gt_live_..." \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: booking-priya-2026-01-05" \
+  -d '{
+    "serviceId": "6ae4cc4bc1f285c96e309d78",
+    "startAt": "2026-01-05T05:00:00.000Z",
+    "contactWaId": "919876543210",
+    "customerName": "Priya"
+  }'
+```
+
+Creating, moving, and cancelling a booking sends the customer a WhatsApp message. Send `notifyCustomer: false` to skip it.
+
+| Job | Reference |
+| --- | --- |
+| Find bookings by date, status, service, profile, or customer | [List bookings](/api/bookings/list-bookings) |
+| Read one booking with its payments | [Get a booking and its payments](/api/bookings/get-a-booking-and-its-payments) |
+| Change the time or the profile | [Move a booking](/api/bookings/move-a-booking) |
+| Cancel, with or without a refund | [Cancel a booking](/api/bookings/cancel-a-booking) |
+| Record that the customer came or did not | [Mark a booking completed or missed](/api/bookings/mark-a-booking-completed-or-missed) |
+| Record cash or card taken at the venue | [Record a payment made at the venue](/api/bookings/record-a-payment-made-at-the-venue) |
+
+Booking `status` is `held`, `confirmed`, `cancelled`, `expired`, `completed`, or `no_show`.
+
+## Send the booking form
+
+[Send the booking form](/api/bookings/send-the-booking-form) opens the form for one service in the customer's chat. The customer picks a time, pays when the service takes online payment, and gets the confirmation. The form is a session message, so the customer must have messaged in the last 24 hours.
+
+The booking form is a WhatsApp Flow that **Bookings setup** creates. [List flows](/api/flows/list-flows) returns it with `systemKind: "bookings"`. On that Flow:
+
+- Update, publish, and send return `409` with code `FLOW_MANAGED_BY_BOOKINGS`. Change the form in **Bookings setup**, and send it with the booking form route.
+- Deprecate and delete return the same code while `inUse` is `true`. `inUse` is `false` on an older form that a newer one has replaced, and that one can be removed.
+
+In a workflow, the `send_booking_form` step sends the form. With `serviceId`, that service's form opens. Without it, the customer picks a service first. The next step runs as soon as the form is sent.
+
+## Payments and refunds
+
+[List booking payments](/api/bookings/list-booking-payments) returns online payments, newest first, with totals. Payment `status` is `pending`, `paid`, `expired`, `refund_pending`, `refunded`, or `refund_failed`.
+
+[Refund a booking payment](/api/bookings/refund-a-booking-payment) sends the full amount back to the original payment method. It takes a payment id, and it does not cancel the booking. A payment made at the venue returns `400` with code `VENUE_PAYMENT`.
+
+[Cancel a booking](/api/bookings/cancel-a-booking) with `refund: true` cancels and refunds in one call. When the response has `refundError`, the booking was cancelled and the refund was refused.
+
+## Webhook events
+
+| Event | When GreenTick sends it |
+| --- | --- |
+| `booking.held` | A slot is held while the customer pays |
+| `booking.confirmed` | A booking is confirmed |
+| `booking.rescheduled` | A booking moves to another time. `previousStartAt` is the old time |
+| `booking.cancelled` | A booking is cancelled |
+| `booking.expired` | A hold ran out before the customer paid |
+| `booking.payment_paid` | An online payment succeeds. `payment` has the details |
+| `booking.payment_refunded` | An online payment is refunded. `payment` has the details |
+
+Each event carries the booking in `data.booking`. Delivery and signatures are on [Webhooks](/api/webhooks).
+
+## Error codes
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| 400 | `PHONE_NUMBER_REQUIRED` | The account has more than one number. Send `phoneNumberRef` |
+| 400 | `BOOKINGS_OFF` | Bookings is switched off for this number |
+| 400 | `FORM_NOT_READY` | The booking form is not saved in **Bookings setup** |
+| 400 | `PAYMENT_NOT_READY` | `paymentMode` is `full` or `advance` and no payment gateway is connected |
+| 400 | `SLOT_NOT_OFFERED` | `startAt` is not a free slot. Read the free slots again |
+| 400 | `PROFILE_REQUIRED` | The service has more than one profile. Send `profileId` |
+| 400 | `NOT_RESCHEDULABLE` | Only an upcoming confirmed booking can be moved |
+| 400 | `NOT_CANCELLABLE` | Only an upcoming booking can be cancelled |
+| 400 | `NOT_STARTED` | Attendance can be set once the booking has started |
+| 400 | `NOTHING_DUE` | The booking has no payment due at the venue |
+| 400 | `NOT_REFUNDABLE` | Only a paid payment can be refunded |
+| 400 | `TOO_MANY_QUESTIONS` | A service takes up to 5 questions |
+| 400 | `INVALID_CHOICES` | A `choice` question needs 2 to 20 different options |
+| 403 | `FEATURE_NOT_INCLUDED` | The plan does not include Bookings |
+| 404 | `SERVICE_NOT_FOUND`, `PROFILE_NOT_FOUND`, `BOOKING_NOT_FOUND`, `PAYMENT_NOT_FOUND` | The id is not on this phone number |
+| 409 | `SLOT_TAKEN` | Someone else took that time. Read the free slots again |
+| 409 | `HAS_UPCOMING_BOOKINGS` | The service or profile still has upcoming bookings |
+| 409 | `FLOW_MANAGED_BY_BOOKINGS` | The Flow is the booking form |
+
+<Note>
+  An assistant can do the same work through the [MCP server](/mcp-server/bookings).
+</Note>

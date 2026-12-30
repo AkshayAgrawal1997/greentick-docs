@@ -62,6 +62,10 @@
       "description": "Subscribe Zapier, Make.com, or your own server to GreenTick events"
     },
     {
+      "name": "Bookings",
+      "description": "Services, profiles, free slots, bookings, and booking payments"
+    },
+    {
       "name": "API key",
       "description": "Check the Bearer API key and account timezone"
     },
@@ -1980,7 +1984,14 @@
                         "message.delivered",
                         "message.read",
                         "message.failed",
-                        "order.received"
+                        "order.received",
+                        "booking.held",
+                        "booking.confirmed",
+                        "booking.rescheduled",
+                        "booking.cancelled",
+                        "booking.expired",
+                        "booking.payment_paid",
+                        "booking.payment_refunded"
                       ]
                     },
                     "example": [
@@ -3297,7 +3308,7 @@
                   },
                   "steps": {
                     "type": "array",
-                    "description": "Ordered steps. Message nodes: send_text, send_media, send_audio, ask_question, send_template, send_flow, send_catalog, send_interactive_list, send_interactive_buttons, send_cta_url, send_interactive_carousel. Action nodes: add_label, remove_label, update_attribute, assign_team, assign_user, assign_bot, opt_out_broadcast, wait. trigger_workflow is hidden in the builder. The first step is a trigger: message_received, webhook, campaign_enrolled. Do not send a phone number. Conditions: keyword_match, first_message, ctwa_referral, message_contains, button_payload_match, attribute_equals, label_has, time_between. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. A condition needs only one of then or else. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps after a condition that has no then or else run only when it matches. Messages, actions, and conditions are numbered separately, and a deleted step's number is reused only when it was the highest. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000. add_label and remove_label take a label id or name.",
+                    "description": "Ordered steps. Message nodes: send_text, send_media, send_audio, ask_question, send_template, send_flow, send_booking_form, send_catalog, send_interactive_list, send_interactive_buttons, send_cta_url, send_interactive_carousel. Action nodes: add_label, remove_label, update_attribute, assign_team, assign_user, assign_round_robin, assign_bot, opt_out_broadcast, wait. trigger_workflow is hidden in the builder. The first step is a trigger: message_received, webhook, campaign_enrolled. Do not send a phone number. Conditions: keyword_match, first_message, ctwa_referral, message_contains, button_payload_match, attribute_equals, label_has, time_between. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. A condition needs only one of then or else. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps after a condition that has no then or else run only when it matches. Messages, actions, and conditions are numbered separately, and a deleted step's number is reused only when it was the highest. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000. add_label and remove_label take a label id or name.",
                     "items": {
                       "type": "object",
                       "properties": {
@@ -3321,6 +3332,7 @@
                             "ask_question",
                             "send_template",
                             "send_flow",
+                            "send_booking_form",
                             "send_catalog",
                             "send_interactive_list",
                             "send_interactive_buttons",
@@ -3331,6 +3343,7 @@
                             "update_attribute",
                             "assign_team",
                             "assign_user",
+                            "assign_round_robin",
                             "assign_bot",
                             "opt_out_broadcast",
                             "wait",
@@ -3508,7 +3521,7 @@
                   },
                   "steps": {
                     "type": "array",
-                    "description": "Ordered steps. Message nodes: send_text, send_media, send_audio, ask_question, send_template, send_flow, send_catalog, send_interactive_list, send_interactive_buttons, send_cta_url, send_interactive_carousel. Action nodes: add_label, remove_label, update_attribute, assign_team, assign_user, assign_bot, opt_out_broadcast, wait. trigger_workflow is hidden in the builder. The first step is a trigger: message_received, webhook, campaign_enrolled. Do not send a phone number. Conditions: keyword_match, first_message, ctwa_referral, message_contains, button_payload_match, attribute_equals, label_has, time_between. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. A condition needs only one of then or else. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps after a condition that has no then or else run only when it matches. Messages, actions, and conditions are numbered separately, and a deleted step's number is reused only when it was the highest. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000. add_label and remove_label take a label id or name.",
+                    "description": "Ordered steps. Message nodes: send_text, send_media, send_audio, ask_question, send_template, send_flow, send_booking_form, send_catalog, send_interactive_list, send_interactive_buttons, send_cta_url, send_interactive_carousel. Action nodes: add_label, remove_label, update_attribute, assign_team, assign_user, assign_round_robin, assign_bot, opt_out_broadcast, wait. trigger_workflow is hidden in the builder. The first step is a trigger: message_received, webhook, campaign_enrolled. Do not send a phone number. Conditions: keyword_match, first_message, ctwa_referral, message_contains, button_payload_match, attribute_equals, label_has, time_between. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. A condition needs only one of then or else. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps after a condition that has no then or else run only when it matches. Messages, actions, and conditions are numbered separately, and a deleted step's number is reused only when it was the highest. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000. add_label and remove_label take a label id or name.",
                     "items": {
                       "type": "object",
                       "properties": {
@@ -3532,6 +3545,7 @@
                             "ask_question",
                             "send_template",
                             "send_flow",
+                            "send_booking_form",
                             "send_catalog",
                             "send_interactive_list",
                             "send_interactive_buttons",
@@ -3542,6 +3556,7 @@
                             "update_attribute",
                             "assign_team",
                             "assign_user",
+                            "assign_round_robin",
                             "assign_bot",
                             "opt_out_broadcast",
                             "wait",
@@ -3941,7 +3956,7 @@
                   },
                   "steps": {
                     "type": "array",
-                    "description": "Ordered steps. Message nodes: send_text, send_media, send_audio, ask_question, send_template, send_flow, send_catalog, send_interactive_list, send_interactive_buttons, send_cta_url, send_interactive_carousel. Action nodes: add_label, remove_label, update_attribute, assign_team, assign_user, assign_bot, opt_out_broadcast, wait. trigger_workflow is hidden in the builder. The first step is a trigger: message_received, webhook, campaign_enrolled. Do not send a phone number. Conditions: keyword_match, first_message, ctwa_referral, message_contains, button_payload_match, attribute_equals, label_has, time_between. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. A condition needs only one of then or else. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps after a condition that has no then or else run only when it matches. Messages, actions, and conditions are numbered separately, and a deleted step's number is reused only when it was the highest. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000. add_label and remove_label take a label id or name.",
+                    "description": "Ordered steps. Message nodes: send_text, send_media, send_audio, ask_question, send_template, send_flow, send_booking_form, send_catalog, send_interactive_list, send_interactive_buttons, send_cta_url, send_interactive_carousel. Action nodes: add_label, remove_label, update_attribute, assign_team, assign_user, assign_round_robin, assign_bot, opt_out_broadcast, wait. trigger_workflow is hidden in the builder. The first step is a trigger: message_received, webhook, campaign_enrolled. Do not send a phone number. Conditions: keyword_match, first_message, ctwa_referral, message_contains, button_payload_match, attribute_equals, label_has, time_between. keyword_match takes keywords as an array of strings and matches them inside a longer message. Do not set matchPercent. A condition needs only one of then or else. The branch you leave out ends the automation. A condition with neither branch cannot be published. Steps after a condition that has no then or else run only when it matches. Messages, actions, and conditions are numbered separately, and a deleted step's number is reused only when it was the highest. A delay uses minutes, for example minutes: 6. Do not also send waitDurationMs: 60000. add_label and remove_label take a label id or name.",
                     "items": {
                       "type": "object",
                       "properties": {
@@ -3965,6 +3980,7 @@
                             "ask_question",
                             "send_template",
                             "send_flow",
+                            "send_booking_form",
                             "send_catalog",
                             "send_interactive_list",
                             "send_interactive_buttons",
@@ -3975,6 +3991,7 @@
                             "update_attribute",
                             "assign_team",
                             "assign_user",
+                            "assign_round_robin",
                             "assign_bot",
                             "opt_out_broadcast",
                             "wait",
@@ -4448,7 +4465,7 @@
           "Flows"
         ],
         "summary": "List flows",
-        "description": "Each flow includes metaFlowId. Pass that numeric WhatsApp Flow id to get, update, publish, deprecate, delete, send, submissions, and analytics. id in the response is the same value.",
+        "description": "Each flow includes metaFlowId. Pass that numeric WhatsApp Flow id to get, update, publish, deprecate, delete, send, submissions, and analytics. id in the response is the same value. systemKind is bookings on the booking form that Bookings setup creates, and empty on every other Flow. On a booking form, inUse is true while customers book with it and false once a newer form has replaced it. A booking form cannot be updated, published, or sent here. It can be deprecated or deleted only when inUse is false.",
         "operationId": "listFlows",
         "security": [
           {
@@ -5372,7 +5389,7 @@
           "Flows"
         ],
         "summary": "Update a flow draft",
-        "description": "Send the full screens. Field types match the dashboard: text, email, phone, number, textarea, dropdown, radio, checkbox, chips, date, calendar, optin, photo, document, heading, subheading, body, caption, image, image_carousel, rich_text, embedded_link, navigation_list, switch, and if. Keep each field type unless the caller asks to change it.",
+        "description": "Send the full screens. Field types match the dashboard: text, email, phone, number, textarea, dropdown, radio, checkbox, chips, date, calendar, optin, photo, document, heading, subheading, body, caption, image, image_carousel, rich_text, embedded_link, navigation_list, switch, and if. Keep each field type unless the caller asks to change it. The booking form returns 409 FLOW_MANAGED_BY_BOOKINGS. Change it in Bookings setup.",
         "operationId": "updateFlow",
         "security": [
           {
@@ -5685,7 +5702,7 @@
           "Flows"
         ],
         "summary": "Delete a draft flow",
-        "description": "Meta allows delete only while the Flow is a draft. id is metaFlowId, for example 4630212380592085.",
+        "description": "Meta allows delete only while the Flow is a draft. id is metaFlowId, for example 4630212380592085. The booking form customers book with returns 409 FLOW_MANAGED_BY_BOOKINGS. An older booking form that a newer one replaced can be deleted.",
         "operationId": "deleteFlow",
         "security": [
           {
@@ -5760,6 +5777,7 @@
           "Flows"
         ],
         "summary": "Publish a flow draft",
+        "description": "The booking form returns 409 FLOW_MANAGED_BY_BOOKINGS. Bookings setup publishes it.",
         "operationId": "publishFlow",
         "security": [
           {
@@ -5860,6 +5878,7 @@
           "Flows"
         ],
         "summary": "Deprecate a published flow",
+        "description": "The booking form customers book with returns 409 FLOW_MANAGED_BY_BOOKINGS. An older booking form that a newer one replaced can be deprecated.",
         "operationId": "deprecateFlow",
         "security": [
           {
@@ -6120,7 +6139,7 @@
           "Flows"
         ],
         "summary": "Send a published flow",
-        "description": "Session-window send. The Flow must already be published.",
+        "description": "Session-window send. The Flow must already be published. The booking form returns 409 FLOW_MANAGED_BY_BOOKINGS. Send it with POST /booking-forms/send, which ties the form to the customer.",
         "operationId": "sendFlow",
         "security": [
           {
@@ -6380,6 +6399,13 @@
                   "handoffMessage": {
                     "type": "string"
                   },
+                  "lowConfidenceAction": {
+                    "type": "string",
+                    "enum": [
+                      "ask",
+                      "handoff"
+                    ]
+                  },
                   "agentType": {
                     "type": "string",
                     "enum": [
@@ -6572,6 +6598,13 @@
                   },
                   "handoffMessage": {
                     "type": "string"
+                  },
+                  "lowConfidenceAction": {
+                    "type": "string",
+                    "enum": [
+                      "ask",
+                      "handoff"
+                    ]
                   },
                   "agentType": {
                     "type": "string",
@@ -9957,6 +9990,2362 @@
           }
         ]
       }
+    },
+    "/booking-services": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "List booking services",
+        "description": "Each service includes ownQuestions and its questions.",
+        "operationId": "listBookingServices",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Create a booking service",
+        "operationId": "createBookingService",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "priceMinor": {
+                    "type": "integer",
+                    "description": "Price in the smallest unit. 60000 is ₹600.",
+                    "example": 60000
+                  },
+                  "currency": {
+                    "type": "string",
+                    "default": "INR",
+                    "description": "Online payment works in INR only."
+                  },
+                  "durationMinutes": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 480,
+                    "nullable": true,
+                    "description": "In 5-minute steps. Leave empty to use the profile's slot length."
+                  },
+                  "slotType": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "multiple"
+                    ],
+                    "default": "single",
+                    "description": "single takes one customer per slot. multiple takes up to capacity."
+                  },
+                  "capacity": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 500,
+                    "description": "Seats per slot when slotType is multiple."
+                  },
+                  "paymentMode": {
+                    "type": "string",
+                    "enum": [
+                      "free",
+                      "venue",
+                      "full",
+                      "advance"
+                    ],
+                    "default": "venue"
+                  },
+                  "advanceMinor": {
+                    "type": "integer",
+                    "description": "Amount to collect now when paymentMode is advance."
+                  },
+                  "profileIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Profiles that offer this service. Empty means all of them."
+                  },
+                  "ownQuestions": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "true asks this service's questions in place of the questions on the main booking form. false asks the main form's questions."
+                  },
+                  "questions": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "description": "Questions this service asks on the booking form. They are used only while ownQuestions is true, and are kept while it is false. Sending questions replaces the whole list.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "label"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 40,
+                          "description": "Keep the id from the service to keep a question. Leave it out for a new one."
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 20,
+                          "example": "Pet's name"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "long",
+                            "number",
+                            "email",
+                            "choice"
+                          ],
+                          "default": "text",
+                          "description": "long is a multi-line answer. choice needs options."
+                        },
+                        "required": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "options": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 20,
+                          "items": {
+                            "type": "string",
+                            "maxLength": 30
+                          },
+                          "description": "The choices of a choice question."
+                        }
+                      }
+                    }
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ]
+      }
+    },
+    "/booking-services/{id}": {
+      "put": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Update a booking service",
+        "description": "Fields you leave out keep their value.",
+        "operationId": "updateBookingService",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Service id."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "priceMinor": {
+                    "type": "integer",
+                    "description": "Price in the smallest unit. 60000 is ₹600.",
+                    "example": 60000
+                  },
+                  "currency": {
+                    "type": "string",
+                    "default": "INR",
+                    "description": "Online payment works in INR only."
+                  },
+                  "durationMinutes": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 480,
+                    "nullable": true,
+                    "description": "In 5-minute steps. Leave empty to use the profile's slot length."
+                  },
+                  "slotType": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "multiple"
+                    ],
+                    "default": "single",
+                    "description": "single takes one customer per slot. multiple takes up to capacity."
+                  },
+                  "capacity": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 500,
+                    "description": "Seats per slot when slotType is multiple."
+                  },
+                  "paymentMode": {
+                    "type": "string",
+                    "enum": [
+                      "free",
+                      "venue",
+                      "full",
+                      "advance"
+                    ],
+                    "default": "venue"
+                  },
+                  "advanceMinor": {
+                    "type": "integer",
+                    "description": "Amount to collect now when paymentMode is advance."
+                  },
+                  "profileIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Profiles that offer this service. Empty means all of them."
+                  },
+                  "ownQuestions": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "true asks this service's questions in place of the questions on the main booking form. false asks the main form's questions."
+                  },
+                  "questions": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "description": "Questions this service asks on the booking form. They are used only while ownQuestions is true, and are kept while it is false. Sending questions replaces the whole list.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "label"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 40,
+                          "description": "Keep the id from the service to keep a question. Leave it out for a new one."
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 20,
+                          "example": "Pet's name"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "long",
+                            "number",
+                            "email",
+                            "choice"
+                          ],
+                          "default": "text",
+                          "description": "long is a multi-line answer. choice needs options."
+                        },
+                        "required": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "options": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 20,
+                          "items": {
+                            "type": "string",
+                            "maxLength": 30
+                          },
+                          "description": "The choices of a choice question."
+                        }
+                      }
+                    }
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Delete a booking service",
+        "description": "Refused while the service has upcoming bookings.",
+        "operationId": "deleteBookingService",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Service id."
+          },
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      }
+    },
+    "/booking-profiles": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "List booking profiles",
+        "description": "A profile is what gets booked: a doctor, court, chair, or branch.",
+        "operationId": "listBookingProfiles",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Create a booking profile",
+        "operationId": "createBookingProfile",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "example": "Dr. Mehta"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "slotMinutes": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 480,
+                    "default": 30
+                  },
+                  "weekly": {
+                    "type": "array",
+                    "description": "Opening hours. day 0 is Sunday. A day can have several ranges.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 6
+                        },
+                        "ranges": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "start": {
+                                "type": "string",
+                                "example": "10:00"
+                              },
+                              "end": {
+                                "type": "string",
+                                "example": "13:00"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ]
+      }
+    },
+    "/booking-profiles/{id}": {
+      "put": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Update a booking profile",
+        "description": "Fields you leave out keep their value. weekly is replaced as a whole.",
+        "operationId": "updateBookingProfile",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Profile id."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "example": "Dr. Mehta"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "slotMinutes": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 480,
+                    "default": 30
+                  },
+                  "weekly": {
+                    "type": "array",
+                    "description": "Opening hours. day 0 is Sunday. A day can have several ranges.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 6
+                        },
+                        "ranges": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "start": {
+                                "type": "string",
+                                "example": "10:00"
+                              },
+                              "end": {
+                                "type": "string",
+                                "example": "13:00"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Delete a booking profile",
+        "description": "Refused while the profile has upcoming bookings.",
+        "operationId": "deleteBookingProfile",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Profile id."
+          },
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      }
+    },
+    "/booking-availability": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Get free slots for a day",
+        "operationId": "getBookingAvailability",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "serviceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Service id."
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Day in the business time zone."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only this profile."
+          },
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      }
+    },
+    "/booking-forms/send": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Send the booking form",
+        "description": "Opens the booking form for one service in the customer's chat. Works within 24 hours of the customer's last message. This is the only way to send the booking form: sending it as a Flow returns FLOW_MANAGED_BY_BOOKINGS.",
+        "operationId": "sendBookingForm",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "contactWaId",
+                  "serviceId"
+                ],
+                "properties": {
+                  "contactWaId": {
+                    "type": "string",
+                    "example": "919876543210"
+                  },
+                  "serviceId": {
+                    "type": "string"
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ]
+      }
+    },
+    "/booking-payments": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "List booking payments",
+        "operationId": "listBookingPayments",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "One or more of pending, paid, expired, refund_pending, refunded, refund_failed. Separate with commas."
+          },
+          {
+            "name": "bookingId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only payments of this booking."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "maximum": 500
+            },
+            "description": "Up to 500."
+          },
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      }
+    },
+    "/booking-payments/{id}/refund": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Refund a booking payment",
+        "description": "Sends the full amount back to the original payment method. It does not cancel the booking.",
+        "operationId": "refundBookingPayment",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Payment id."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "List bookings",
+        "operationId": "listBookings",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Bookings that start on or after this. A plain date such as 2026-01-05 means the business time zone."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Bookings that start before this. A plain date includes that whole day."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "One or more of held, confirmed, cancelled, expired, completed, no_show. Separate with commas."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Profile id."
+          },
+          {
+            "name": "serviceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Service id."
+          },
+          {
+            "name": "contactWaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Customer's WhatsApp number."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "maximum": 500
+            },
+            "description": "Up to 500."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor from the previous page."
+          },
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Create a booking",
+        "description": "When the service takes online payment, the slot is held for 5 minutes and the customer gets a payment request on WhatsApp. The booking is confirmed once it is paid. Set collectPayment to false to confirm it at once.",
+        "operationId": "createBooking",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "serviceId",
+                  "startAt",
+                  "contactWaId"
+                ],
+                "properties": {
+                  "serviceId": {
+                    "type": "string"
+                  },
+                  "profileId": {
+                    "type": "string",
+                    "description": "Required when the service has more than one profile."
+                  },
+                  "startAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "A slot start returned by the availability endpoint.",
+                    "example": "2026-01-05T05:00:00.000Z"
+                  },
+                  "contactWaId": {
+                    "type": "string",
+                    "example": "919876543210"
+                  },
+                  "customerName": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "collectPayment": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "notifyCustomer": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Send the customer a WhatsApp message about this change."
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ]
+      }
+    },
+    "/bookings/{id}": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Get a booking and its payments",
+        "operationId": "getBooking",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking id."
+          },
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      }
+    },
+    "/bookings/{id}/reschedule": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Move a booking",
+        "operationId": "rescheduleBooking",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking id."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "startAt"
+                ],
+                "properties": {
+                  "startAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "A slot start returned by the availability endpoint.",
+                    "example": "2026-01-05T05:00:00.000Z"
+                  },
+                  "profileId": {
+                    "type": "string"
+                  },
+                  "notifyCustomer": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Send the customer a WhatsApp message about this change."
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Cancel a booking",
+        "description": "refundError is set when the booking was cancelled but the refund was refused.",
+        "operationId": "cancelBooking",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking id."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "refund": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Also refund an online payment in full."
+                  },
+                  "notifyCustomer": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Send the customer a WhatsApp message about this change."
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/{id}/attendance": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Mark a booking completed or missed",
+        "operationId": "setBookingAttendance",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking id."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "completed",
+                      "no_show"
+                    ]
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/{id}/mark-paid": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Record a payment made at the venue",
+        "operationId": "markBookingPaid",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking id."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11060,7 +13449,14 @@
               "message.delivered",
               "message.read",
               "message.failed",
-              "order.received"
+              "order.received",
+              "booking.held",
+              "booking.confirmed",
+              "booking.rescheduled",
+              "booking.cancelled",
+              "booking.expired",
+              "booking.payment_paid",
+              "booking.payment_refunded"
             ]
           },
           "created": {
@@ -11211,7 +13607,14 @@
       "message.delivered",
       "message.read",
       "message.failed",
-      "order.received"
+      "order.received",
+      "booking.held",
+      "booking.confirmed",
+      "booking.rescheduled",
+      "booking.cancelled",
+      "booking.expired",
+      "booking.payment_paid",
+      "booking.payment_refunded"
     ],
     "signature": {
       "header": "X-GreenTick-Signature",

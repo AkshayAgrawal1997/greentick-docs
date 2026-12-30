@@ -1,0 +1,49 @@
+---
+title: "Book, move, or cancel an appointment with MCP"
+sidebarTitle: "Book an appointment"
+description: "Read the free slots of a service, book one for a customer, then move or cancel it from an assistant. Starter plans do not include Bookings."
+keywords: ["WhatsApp booking MCP", "create_booking", "get_booking_availability", "reschedule_booking"]
+---
+
+Bookings let customers book a service inside WhatsApp. An assistant can also book for a customer who called or walked in. It reads the free slots first, and it books, moves, or cancels only after you ask. Bookings are included on Standard and Premium.
+
+## Ask this
+
+```text
+What times are free for a Haircut tomorrow? Do not book anything.
+```
+
+After you pick a time:
+
+```text
+Book the 11:00 slot for Priya, +919876543210.
+```
+
+Later:
+
+```text
+Move Priya's haircut to Friday at 16:00.
+```
+
+```text
+Cancel Priya's haircut and refund her payment.
+```
+
+## What the assistant calls
+
+<Steps>
+  <Step title="Find the service">
+    `list_booking_services` returns each service with its `id` and price. `list_booking_profiles` returns who or what can be booked.
+  </Step>
+  <Step title="Read the free slots">
+    `get_booking_availability` takes the `serviceId` and a `date` in the business time zone. The assistant offers only the times it returns.
+  </Step>
+  <Step title="Book">
+    `create_booking` runs only after you ask. It takes the slot's `startAt` and the customer's number as `contactWaId`. When the service takes online payment, the result is `held` for 5 minutes and the customer gets a payment request on WhatsApp. The assistant says it is waiting for payment, not confirmed.
+  </Step>
+  <Step title="Move or cancel">
+    `list_bookings` with `contactWaId` finds the booking. `reschedule_booking` takes a new `startAt` from `get_booking_availability`. `cancel_booking` cannot be undone. It refunds an online payment only when you ask, with `refund: true`.
+  </Step>
+</Steps>
+
+`SLOT_TAKEN` means someone else took that time. The assistant reads the free slots again and offers what is left. Tool fields and the other results are on [Bookings](/mcp-server/bookings).

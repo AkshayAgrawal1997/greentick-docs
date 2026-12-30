@@ -1,6 +1,6 @@
 ---
 title: "Webhooks"
-description: "Subscribe your server to signed GreenTick events for messages and catalog orders."
+description: "Subscribe your server to signed GreenTick events for messages, catalog orders, and bookings."
 keywords: ["webhooks", "message.received", "signature", "X-GreenTick-Signature"]
 ---
 
@@ -18,6 +18,15 @@ The signing secret is returned once, on create or when you rotate it. Store it n
 | `message.read` | The customer reads it |
 | `message.failed` | WhatsApp or GreenTick reports a failure |
 | `order.received` | A catalog order arrives |
+| `booking.held` | A booking slot is held while the customer pays |
+| `booking.confirmed` | A booking is confirmed |
+| `booking.rescheduled` | A booking moves to another time |
+| `booking.cancelled` | A booking is cancelled |
+| `booking.expired` | A hold ran out before the customer paid |
+| `booking.payment_paid` | An online booking payment succeeds |
+| `booking.payment_refunded` | An online booking payment is refunded |
+
+Booking events carry the booking in `data.booking`. They are sent on plans that include Bookings. See [Bookings](/api/bookings).
 
 Subscribe only to the events you handle. A subscription created from the API is listed on **Developer** → **Webhooks**.
 

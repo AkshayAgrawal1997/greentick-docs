@@ -68,9 +68,12 @@ A condition needs one path. The path you leave unconnected ends the run. A condi
 ## What a step can do
 
 - Send text, media, buttons, a template, a published Flow, or a catalog message
+- Send your booking form, for one service or with the customer picking the service
 - Add or remove a label, or set an attribute
 - Assign the conversation to a [teammate](/account/team) or the [AI bot](/automation/ai-bot)
 - Wait, then continue
+
+The **Send booking form** step needs Bookings switched on and the booking form saved in **Bookings setup**. Bookings then holds the slot, takes the payment, and confirms. The next step runs as soon as the form is sent, without waiting for the booking. Bookings are a Standard and Premium feature.
 
 <Info>
   The API can list enrollable automations and start one with `POST /v1/automations/{id}/enroll`. Webhook triggers use `POST /v1/hooks/{secret}`. Both are in the API tab.

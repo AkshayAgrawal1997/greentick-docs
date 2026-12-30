@@ -218,6 +218,8 @@
               "mcp-server/use-cases/publish-workflow",
               "mcp-server/use-cases/enroll-automation",
               "mcp-server/use-cases/send-whatsapp-flow",
+              "mcp-server/use-cases/book-appointment",
+              "mcp-server/use-cases/send-booking-form",
               "mcp-server/use-cases/assign-live-chat",
               "mcp-server/use-cases/suggest-reply",
               "mcp-server/use-cases/send-catalog-product",
@@ -236,6 +238,7 @@
               "mcp-server/media",
               "mcp-server/automations",
               "mcp-server/flows",
+              "mcp-server/bookings",
               "mcp-server/ai-bots",
               "mcp-server/broadcasts",
               "mcp-server/inbox",
@@ -264,6 +267,7 @@
               "api/authentication",
               "api/quickstart",
               "api/webhooks",
+              "api/bookings",
               "api/errors"
             ]
           }

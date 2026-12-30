@@ -48,3 +48,17 @@ Field `type` matches the dashboard builder:
 Pass `metaFlowId` from `list_flows`, `get_flow`, or `create_flow` to every later Flow tool, including `delete_flow`. It is the numeric WhatsApp Flow id, such as `4630212380592085`. `id` in those results is the same value. Do not pass a 24-character id. A 24-character id is still accepted and resolved, so an older value does not need a second call.
 
 The assistant does not call `send_flow` for a draft, and it does not publish while validation is failing.
+
+## The booking form
+
+**Bookings setup** creates the booking form as a WhatsApp Flow. `list_flows` returns it with `systemKind` `bookings`. Every other Flow has an empty `systemKind`.
+
+| Tool | On the booking form |
+| --- | --- |
+| `update_flow`, `publish_flow` | Returns `FLOW_MANAGED_BY_BOOKINGS`. Change the form in **Bookings setup**. |
+| `send_flow` | Returns `FLOW_MANAGED_BY_BOOKINGS`. Sent on its own, the form is not tied to a customer and cannot take a booking. Use `send_booking_form` on [Bookings](/mcp-server/bookings). |
+| `deprecate_flow`, `delete_flow` | Returns `FLOW_MANAGED_BY_BOOKINGS` while `inUse` is `true`. |
+
+`inUse` is `true` on the form customers book with. When you change the form in **Bookings setup**, a newer form can replace it. The older one then has `inUse` `false`, and it can be deprecated or deleted.
+
+`generate_template` does not offer the booking form as a Flow button.

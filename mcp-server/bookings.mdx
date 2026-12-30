@@ -1,12 +1,12 @@
 ---
 title: "Bookings"
-description: "Read free slots, book, move, and cancel appointments, send the booking form, and refund a booking payment from an assistant."
+description: "Read free slots, book, move, and cancel appointments, send the booking form, and read booking payments from an assistant."
 keywords: ["bookings", "appointments", "create_booking", "send_booking_form", "MCP"]
 ---
 
 Bookings let customers book a service, pay, move, and cancel inside WhatsApp. Bookings belong to one phone number. They are included on Standard and Premium. On Starter, every booking tool returns `FEATURE_NOT_INCLUDED`.
 
-The assistant reads freely. It does not create, move, or cancel a booking, refund a payment, mark a booking paid, or send the booking form until you ask.
+The assistant reads freely. It does not create, move, or cancel a booking, mark a booking paid, or send the booking form until you ask. It does not move money: a refund is made on the Bookings dashboard.
 
 ## What is set in the dashboard
 
@@ -102,18 +102,15 @@ The booking form is a WhatsApp Flow that **Bookings setup** creates. `list_flows
 
 An automation can send the form too, with a `send_booking_form` step. See [Automations](/mcp-server/automations).
 
-## Payments and refunds
+## Payments
 
-| Tool | What it does |
-| --- | --- |
-| `list_booking_payments` | Lists online payments, newest first, with totals. Filter with `status` or `bookingId`. |
-| `refund_booking_payment` | Sends a paid online payment back in full to the original payment method. Only after you ask. |
+`list_booking_payments` lists online payments, newest first, with totals. Filter with `status` or `bookingId`. `get_booking` returns the payments of one booking.
 
 Payment `status` is `pending`, `paid`, `expired`, `refund_pending`, `refunded`, or `refund_failed`.
 
-`refund_booking_payment` takes a payment `id` from `get_booking` or `list_booking_payments`, not a booking id. It cannot be undone, and it does not cancel the booking. The assistant tells you the amount before it calls the tool, and it does not call it twice for one payment. A payment made at the venue returns `VENUE_PAYMENT`.
+The assistant does not move money. There is no refund tool, and `cancel_booking` does not refund an online payment. After it cancels a booking that was paid online, the assistant tells you the payment still has to be refunded. Refund it on the Bookings dashboard under **Payments**, or with [Refund a booking payment](/api/bookings/refund-a-booking-payment) in the API.
 
-`cancel_booking` with `refund: true` cancels the booking and refunds its online payment in one call. `refund` defaults to `false`. When the result has `refundError`, the booking was cancelled and the refund was refused.
+A booking for a service that takes online payment sends the customer a payment request on WhatsApp. The customer pays in their own payment app. The assistant does not charge a card.
 
 ## Phone numbers
 

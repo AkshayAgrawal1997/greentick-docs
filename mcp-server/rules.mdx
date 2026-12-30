@@ -8,7 +8,7 @@ These are the instructions GreenTick sends with the MCP server. An assistant tha
 
 ## Ask before a live action
 
-The assistant does not send, publish, schedule, enroll, or enable anything until you ask for that action in the conversation. It does not book, move, cancel, or refund a booking until you ask either.
+The assistant does not send, publish, schedule, enroll, or enable anything until you ask for that action in the conversation. It does not book, move, or cancel a booking until you ask either. It does not refund a booking payment at all.
 
 | Action | Tool | What must happen first |
 | --- | --- | --- |
@@ -21,8 +21,7 @@ The assistant does not send, publish, schedule, enroll, or enable anything until
 | Send a Flow | `send_flow` | The Flow is published, and you ask to send it. |
 | Send the booking form | `send_booking_form` | Bookings is on, the form is saved, the customer messaged in the last 24 hours, and you ask to send it. `send_flow` does not send this form. |
 | Book or move an appointment | `create_booking`, `reschedule_booking` | `get_booking_availability` returned that time, and you ask to book or move it. |
-| Cancel a booking | `cancel_booking` | You ask to cancel it. It cannot be undone. A refund also needs you to ask. |
-| Refund a booking payment | `refund_booking_payment` | You know the amount, and you ask to refund it. It cannot be undone. |
+| Cancel a booking | `cancel_booking` | You ask to cancel it. It cannot be undone. It does not refund an online payment. Refund that on the Bookings dashboard. |
 | Enable a bot | `enable_ai_bot` | `test_ai_bot` succeeded, every knowledge source is ready, and you ask to enable it. |
 | Delete a workflow, Flow, or broadcast | `delete_workflow`, `delete_flow`, `delete_broadcast` | You ask to delete it. |
 

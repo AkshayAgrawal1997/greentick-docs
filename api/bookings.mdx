@@ -12,7 +12,7 @@ Bookings are included on Standard and Premium. On Starter, every booking route r
 
 Turn Bookings on in **Bookings setup** on the dashboard. Business hours for the whole account, holidays, reminders, the confirmation and reminder messages, the main booking form, and the Razorpay or PayU connection are set there. The API does not change them.
 
-Bookings are kept per phone number. When the account has more than one number, send `phoneNumberRef` on every booking call: in the query on `GET` and `DELETE`, in the body on `POST` and `PUT`. Without it, the call returns `400` with code `PHONE_NUMBER_REQUIRED`. `phoneNumberRef` comes from [List phone numbers](/api/phone-numbers/list-phone-numbers).
+Bookings are kept per phone number. When the account has more than one number, send `phoneNumberRef` on every booking call: in the query on `GET` and `DELETE`, in the body on `POST` and `PUT`. Without it, the call returns `400` with code `PHONE_NUMBER_REQUIRED`. `phoneNumberRef` comes from [List phone numbers](/api/phone-numbers/list-whatsapp-phone-numbers).
 
 Amounts are in the smallest unit of the currency. `priceMinor: 60000` is ₹600.
 

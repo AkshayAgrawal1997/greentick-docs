@@ -28,7 +28,7 @@ sequenceDiagram
     Agent-->>You: What happened, or the error
 ```
 
-GreenTick sends a fixed set of instructions with the server. The assistant does not send, publish, schedule, enroll, or enable anything until you ask for that action in the conversation. The same goes for a booking: it does not book, move, cancel, or refund until you ask. Those stop conditions are written out in [Rules](/mcp-server/rules).
+GreenTick sends a fixed set of instructions with the server. The assistant does not send, publish, schedule, enroll, or enable anything until you ask for that action in the conversation. The same goes for a booking: it does not book, move, or cancel until you ask, and it never refunds a payment. Those stop conditions are written out in [Rules](/mcp-server/rules).
 
 Suggested replies, AI bot replies, and template drafts are written by another model, not by Claude. The account owner chooses the bot model. OpenAI, Google, or Anthropic runs that model. OpenAI writes the template drafts.
 
@@ -76,7 +76,7 @@ A connected assistant calls `list_templates` and returns the approved set. Sendi
 
 <AccordionGroup>
   <Accordion title="Does the assistant send WhatsApp messages on its own?">
-    No. `send_message`, `schedule_broadcast`, `publish_workflow`, `publish_flow`, `send_flow`, `enroll_automation`, `enable_ai_bot`, `create_booking`, `cancel_booking`, and `refund_booking_payment` run only after you ask for that action in the conversation. Reading tools, such as `list_templates` and `list_contacts`, do not need a separate yes.
+    No. `send_message`, `schedule_broadcast`, `publish_workflow`, `publish_flow`, `send_flow`, `enroll_automation`, `enable_ai_bot`, `create_booking`, and `cancel_booking` run only after you ask for that action in the conversation. Reading tools, such as `list_templates` and `list_contacts`, do not need a separate yes.
   </Accordion>
   <Accordion title="The Integrations card says MCP is coming soon. Can I connect anyway?">
     Yes. Add `https://api.greentick.ai/mcp` and sign in as the account owner. You do not wait for that card. See [Client setup](/mcp-server/client-setup).

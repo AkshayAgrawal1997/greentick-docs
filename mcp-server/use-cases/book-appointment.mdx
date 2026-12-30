@@ -26,7 +26,7 @@ Move Priya's haircut to Friday at 16:00.
 ```
 
 ```text
-Cancel Priya's haircut and refund her payment.
+Cancel Priya's haircut.
 ```
 
 ## What the assistant calls
@@ -42,7 +42,7 @@ Cancel Priya's haircut and refund her payment.
     `create_booking` runs only after you ask. It takes the slot's `startAt` and the customer's number as `contactWaId`. When the service takes online payment, the result is `held` for 5 minutes and the customer gets a payment request on WhatsApp. The assistant says it is waiting for payment, not confirmed.
   </Step>
   <Step title="Move or cancel">
-    `list_bookings` with `contactWaId` finds the booking. `reschedule_booking` takes a new `startAt` from `get_booking_availability`. `cancel_booking` cannot be undone. It refunds an online payment only when you ask, with `refund: true`.
+    `list_bookings` with `contactWaId` finds the booking. `reschedule_booking` takes a new `startAt` from `get_booking_availability`. `cancel_booking` cannot be undone. It does not refund an online payment. Refund that on the Bookings dashboard under **Payments**.
   </Step>
 </Steps>
 

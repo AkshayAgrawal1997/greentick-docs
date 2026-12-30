@@ -8970,6 +8970,396 @@
         }
       }
     },
+    "/follow-ups": {
+      "get": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "List follow-ups",
+        "description": "Conversations that have a follow-up reminder set, soonest first. A follow-up stays open after its time passes, until it is closed. data.followUps[].id is the conversation id. followUp.due is true once the time has passed. status pending returns every open follow-up, due returns only overdue ones, and upcoming returns the rest. data.dueCount counts overdue follow-ups whatever the status filter. Returns up to 300 conversations.",
+        "operationId": "listFollowUps",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "due",
+                "upcoming"
+              ],
+              "default": "pending"
+            },
+            "description": "pending (default), due, or upcoming."
+          }
+        ]
+      }
+    },
+    "/conversations/{id}/follow-up": {
+      "get": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Get a conversation's follow-up",
+        "description": "Returns the conversation with its followUp. followUp is null when no follow-up is set.",
+        "operationId": "getFollowUp",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Resource id"
+          },
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Set or move a follow-up",
+        "description": "Sets a follow-up reminder on a conversation, or replaces the one already there. A conversation has one follow-up at a time. at is an ISO 8601 date and time. With an offset, such as 2027-01-15T10:00:00+05:30, it is that instant. Without one, such as 2027-01-15T10:00:00, it is read in the account timezone. at must be in the future and within one year. note is optional, up to 500 characters. When at is sent without note, the existing note is kept. When note is sent without at, only the note changes. The reminder shows in the dashboard to the account owner and to whoever the conversation is assigned to. No WhatsApp message is sent.",
+        "operationId": "setFollowUp",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Resource id"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "When set, a repeated write with the same key and route replays the stored response."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "at": {
+                    "type": "string",
+                    "description": "When to follow up, as an ISO 8601 date and time. Add an offset, or omit it to use the account timezone.",
+                    "example": "2027-01-15T10:00:00+05:30"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "What to follow up about."
+                  },
+                  "phoneNumberRef": {
+                    "type": "string",
+                    "description": "GreenTick phone line id. Required when the account has more than one number."
+                  },
+                  "phoneNumberId": {
+                    "type": "string",
+                    "description": "Meta WhatsApp phone_number_id."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Close a follow-up",
+        "description": "Marks the follow-up done and removes its reminder. The closed follow-up is returned as data.closedFollowUp. Returns FOLLOW_UP_NOT_SET when the conversation has no open follow-up.",
+        "operationId": "closeFollowUp",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {},
+                    "tool": {
+                      "type": "string"
+                    },
+                    "blockedTools": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, Meta, or file rejection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Resource not found on this WhatsApp account"
+          },
+          "429": {
+            "description": "Write rate limit. Retry after the Retry-After header."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Resource id"
+          },
+          {
+            "name": "phoneNumberRef",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "GreenTick phone line id. Required when the account has more than one number."
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Meta WhatsApp phone_number_id."
+          }
+        ]
+      }
+    },
     "/conversations/{id}/suggest-reply": {
       "post": {
         "tags": [
@@ -13082,6 +13472,37 @@
             "format": "date-time",
             "nullable": true,
             "description": "End of the WhatsApp customer-care session window."
+          },
+          "followUp": {
+            "type": "object",
+            "nullable": true,
+            "description": "Follow-up reminder set on this conversation. Null when none is set.",
+            "properties": {
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When to follow up."
+              },
+              "due": {
+                "type": "boolean",
+                "description": "True once the time has passed and the follow-up is still open."
+              },
+              "note": {
+                "type": "string"
+              },
+              "setBy": {
+                "type": "string",
+                "description": "Email of the person who set it."
+              },
+              "setByName": {
+                "type": "string"
+              },
+              "setAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              }
+            }
           }
         }
       },

@@ -1,0 +1,41 @@
+---
+title: "Set a follow-up on a WhatsApp chat with MCP"
+sidebarTitle: "Set a follow-up"
+description: "Have an assistant set a follow-up reminder on a Live Chat conversation, list the follow-ups that are due, and close one when it is done."
+keywords: ["WhatsApp follow-up reminder", "Live Chat MCP", "set_follow_up", "list_follow_ups", "close_follow_up"]
+---
+
+`set_follow_up` puts a reminder on a Live Chat conversation for a date and time. It does not send a WhatsApp message. When the time comes, the dashboard reminds the account owner and whoever the conversation is assigned to.
+
+## Ask this
+
+```text
+Find the conversation with +14155550123. Set a follow-up for tomorrow at 10 AM with the note "Send the revised quote". Do not send a message.
+```
+
+To work through what is waiting:
+
+```text
+List the follow-ups that are due. For each one, show the customer, the time, and the note. Close the one for +14155550123. I have called them.
+```
+
+## What the assistant calls
+
+<Steps>
+  <Step title="Find the conversation">
+    `list_conversations` lists threads. Each one has an `id` and a `followUp`, which is null when no follow-up is set. `phoneNumberRef` is optional when the account has one number.
+  </Step>
+  <Step title="Set the follow-up">
+    `set_follow_up` takes the conversation `id`, `at`, and an optional `note` of up to 500 characters. `at` is an ISO 8601 date and time, such as `2027-01-15T10:00:00+05:30`. A time without an offset is read in the account timezone. `at` must be in the future and within one year. A conversation has one follow-up, so a new time replaces the old one.
+  </Step>
+  <Step title="List what is due">
+    `list_follow_ups` lists conversations with an open follow-up, soonest first. `status` `due` returns only the ones whose time has passed. `followUps[].id` is the conversation id. `followUp.due` is `true` once the time has passed.
+  </Step>
+  <Step title="Move it or close it">
+    `set_follow_up` with a new `at` moves the follow-up and keeps the note. `set_follow_up` with only `note` changes the note. `close_follow_up` marks it done and removes the reminder. A conversation with no open follow-up returns `FOLLOW_UP_NOT_SET`.
+  </Step>
+</Steps>
+
+A follow-up stays due until it is closed. The assistant closes one only after you say it is done.
+
+To send the customer a message at a later time, use [Schedule a template](/mcp-server/use-cases/schedule-template). Changing who owns the chat is [Assign a live chat](/mcp-server/use-cases/assign-live-chat). Every follow-up field is on [Inbox](/mcp-server/inbox#follow-ups).

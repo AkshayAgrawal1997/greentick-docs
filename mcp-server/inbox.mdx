@@ -1,7 +1,7 @@
 ---
 title: "Inbox"
-description: "List conversations, assign a chat, suggest a reply, and send session media or products."
-keywords: ["conversations", "live chat", "MCP"]
+description: "List conversations, assign a chat, set a follow-up reminder, suggest a reply, and send session media or products."
+keywords: ["conversations", "live chat", "follow-up", "MCP"]
 ---
 
 Inbox tools read and update **Live Chat** for the connected number. Session sends work only inside the 24-hour customer service window. The assistant sends catalog and product messages only after you ask.
@@ -10,13 +10,38 @@ Inbox tools read and update **Live Chat** for the connected number. Session send
 
 | Tool | What it does |
 | --- | --- |
-| `list_conversations` | Lists threads. `phoneNumberRef` is optional when the account has one number. `cursor` and `limit` page the list. An unsaved number has `contact` null. |
+| `list_conversations` | Lists threads. `phoneNumberRef` is optional when the account has one number. `cursor` and `limit` page the list. An unsaved number has `contact` null. `followUp` is the reminder on that thread, or null. |
 | `list_conversation_messages` | Lists messages in one conversation `id`. `before`, `after`, and `limit` page the thread. A document caption is `text` and `caption`. `fileName` is the PDF name. |
 | `list_teammates` | Lists people. Ids and the team list are on [Team](/mcp-server/team). |
 | `list_teams` | Lists team ids. See [Team](/mcp-server/team). |
 | `assign_conversation` | Assigns the thread. `user` uses `teammates[].id`. `team` uses `teams[].id`. `bot` uses an id from `list_ai_bots`. |
 | `suggest_reply` | Suggests a reply to the customer's latest message. Uses the number's enabled bot even when the chat is unassigned. It does not send the reply. |
 | `mark_conversation_read` | Marks the thread read. For one inbound message, use `mark_message_read` on [Messages](/mcp-server/messages). |
+
+## Follow-ups
+
+A follow-up is a reminder to come back to a conversation at a date and time, with an optional note. It is the same follow-up you set under **Contact Info** in **Live Chat**. It shows in the dashboard and does not send a WhatsApp message. A conversation has one follow-up at a time, and it stays open after its time passes, until you close it.
+
+| Tool | Required fields | Notes |
+| --- | --- | --- |
+| `list_follow_ups` | None | Lists conversations with an open follow-up, soonest first. `status` is `pending` (default, every open follow-up), `due` (overdue only), or `upcoming`. `followUps[].id` is the conversation id. `dueCount` counts overdue follow-ups. Returns up to 300 conversations. |
+| `get_follow_up` | Conversation `id` | Returns the conversation with `followUp`. `followUp` is null when none is set. |
+| `set_follow_up` | Conversation `id`, and `at` for a new follow-up | Creates a follow-up, or replaces the one already there. Optional `note`, up to 500 characters. Pass `at` without `note` to move the time and keep the note. Pass `note` without `at` to change only the note. |
+| `close_follow_up` | Conversation `id` | Marks the follow-up done and removes its reminder and note. A conversation with no open follow-up returns `FOLLOW_UP_NOT_SET`. |
+
+`followUp` has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `at` | When to follow up, as an ISO 8601 time in UTC. |
+| `due` | `true` once that time has passed and the follow-up is still open. |
+| `note` | What to follow up about. |
+| `setBy` | Email of the person who set it. A follow-up set through MCP or the API uses the account owner's email. |
+| `setAt` | When it was set. |
+
+`at` is an ISO 8601 date and time. With an offset, such as `2027-01-15T10:00:00+05:30`, it is that instant. Without one, such as `2027-01-15T10:00:00`, it is read in the account timezone from **Profile**. An account with no timezone returns `TIMEZONE_REQUIRED` for a time without an offset. `at` must be in the future and within one year. A past time returns `FOLLOW_UP_IN_PAST` and a later one returns `FOLLOW_UP_TOO_FAR`.
+
+When the time comes, the dashboard shows a reminder to the account owner and to whoever the conversation is assigned to. To send a message at a later time, use `send_message` with `scheduledAt` on [Messages](/mcp-server/messages). A worked example is [Set a follow-up](/mcp-server/use-cases/set-follow-up).
 
 ## Send inside the window
 

@@ -221,6 +221,7 @@
               "mcp-server/use-cases/book-appointment",
               "mcp-server/use-cases/send-booking-form",
               "mcp-server/use-cases/assign-live-chat",
+              "mcp-server/use-cases/set-follow-up",
               "mcp-server/use-cases/suggest-reply",
               "mcp-server/use-cases/send-catalog-product",
               "mcp-server/use-cases/add-catalog-product",
